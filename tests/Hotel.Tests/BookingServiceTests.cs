@@ -1,16 +1,26 @@
-using Hotel.Core.Data;
-using Hotel.Core.Models;
-using Hotel.Core.Services;
+using Hotel.Application;
+using Hotel.Application.Abstractions;
+using Hotel.Domain;
+using Hotel.Infrastructure;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+
+public class FakeClock : IClock { public DateTime UtcNow { get; set; } = new(2026, 12, 5, 12, 0, 0, DateTimeKind.Utc); }
+public class FakeEmail : IEmailSender
+{
+    public List<(string To, string Subject)> Sent = new();
+    public Task SendAsync(string to, string subject, string body, CancellationToken ct = default)
+    { Sent.Add((to, subject)); return Task.CompletedTask; }
+}
 
 public class BookingServiceTests : IDisposable
 {
     private readonly SqliteConnection _conn = new("DataSource=:memory:");
     private readonly HotelDbContext _db;
     private readonly BookingService _svc;
-    private static DateOnly D(int days) => DateOnly.FromDateTime(DateTime.UtcNow.Date).AddDays(days);
+    private readonly FakeEmail _email = new();
+    private static DateOnly D(int days) => new DateOnly(2026, 12, 5).AddDays(days);
 
     public BookingServiceTests()
     {
@@ -22,27 +32,25 @@ public class BookingServiceTests : IDisposable
         _db.Rooms.Add(new Room { Number = "101", RoomType = t });
         _db.Clients.Add(new Client { Email = "a@b.c", FullName = "A" });
         _db.SaveChanges();
-        _svc = new BookingService(_db);
+        _svc = new BookingService(new RoomRepository(_db), new ReservationRepository(_db),
+            new ClientRepository(_db), new EfUnitOfWork(_db), new FakeClock(), _email);
     }
 
-    [Fact] public void Overlap_back_to_back_is_not_overlap() =>
-        Assert.False(BookingService.Overlaps(D(1), D(3), D(3), D(5)));
+    [Fact] public void Back_to_back_is_not_overlap() => Assert.False(StayRules.Overlaps(D(1), D(3), D(3), D(5)));
+    [Fact] public void Inside_is_overlap() => Assert.True(StayRules.Overlaps(D(1), D(5), D(2), D(3)));
 
-    [Fact] public void Overlap_inside_is_overlap() =>
-        Assert.True(BookingService.Overlaps(D(1), D(5), D(2), D(3)));
-
-    [Fact] public async Task Book_computes_total_and_blocks_double_booking()
+    [Fact] public async Task Book_computes_total_sends_email_and_blocks_double_booking()
     {
         var r = await _svc.BookAsync(1, 1, D(2), D(5));
         Assert.Equal(300m, r.TotalPrice);
+        Assert.Single(_email.Sent);
         await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.BookAsync(1, 1, D(4), D(6)));
     }
 
     [Fact] public async Task Back_to_back_stays_are_allowed()
     {
         await _svc.BookAsync(1, 1, D(2), D(5));
-        var r2 = await _svc.BookAsync(1, 1, D(5), D(7));
-        Assert.Equal(200m, r2.TotalPrice);
+        Assert.Equal(200m, (await _svc.BookAsync(1, 1, D(5), D(7))).TotalPrice);
     }
 
     [Fact] public async Task Cancel_frees_the_room()
@@ -52,11 +60,52 @@ public class BookingServiceTests : IDisposable
         Assert.Single(await _svc.FindAvailableRoomsAsync(D(2), D(5)));
     }
 
-    [Fact] public async Task Capacity_and_dates_are_validated()
+    [Fact] public async Task Validation_rules()
     {
         Assert.Empty(await _svc.FindAvailableRoomsAsync(D(2), D(5), guests: 3));
         await Assert.ThrowsAsync<ArgumentException>(() => _svc.FindAvailableRoomsAsync(D(5), D(2)));
         await Assert.ThrowsAsync<ArgumentException>(() => _svc.BookAsync(1, 1, D(-1), D(1)));
+        await Assert.ThrowsAsync<ArgumentException>(() => _svc.BookAsync(99, 1, D(1), D(2)));
+    }
+
+    public void Dispose() { _db.Dispose(); _conn.Dispose(); }
+}
+
+public class ClientAccountServiceTests : IDisposable
+{
+    private readonly SqliteConnection _conn = new("DataSource=:memory:");
+    private readonly HotelDbContext _db;
+    private readonly ClientAccountService _svc;
+
+    public ClientAccountServiceTests()
+    {
+        _conn.Open();
+        _db = new HotelDbContext(new DbContextOptionsBuilder<HotelDbContext>().UseSqlite(_conn).Options);
+        _db.Database.EnsureCreated();
+        _svc = new ClientAccountService(new ClientRepository(_db), new Pbkdf2PasswordHasher(), new EfUnitOfWork(_db));
+    }
+
+    [Fact] public async Task Register_then_login_works_and_password_is_not_stored_in_clear()
+    {
+        var c = await _svc.RegisterAsync(" Sam@Test.com ", "Sam", "0600", "secret123");
+        Assert.Equal("sam@test.com", c.Email);
+        Assert.DoesNotContain("secret123", c.PasswordHash);
+        Assert.NotNull(await _svc.LoginAsync("sam@test.com", "secret123"));
+        Assert.Null(await _svc.LoginAsync("sam@test.com", "wrong-password"));
+    }
+
+    [Fact] public async Task Duplicate_email_and_weak_password_are_rejected()
+    {
+        await _svc.RegisterAsync("a@b.c", "A", "1", "secret123");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.RegisterAsync("A@B.C", "A", "1", "secret123"));
+        await Assert.ThrowsAsync<ArgumentException>(() => _svc.RegisterAsync("x@y.z", "X", "1", "short"));
+    }
+
+    [Fact] public void Hasher_uses_random_salt()
+    {
+        var h = new Pbkdf2PasswordHasher();
+        Assert.NotEqual(h.Hash("same"), h.Hash("same"));
+        Assert.True(h.Verify("same", h.Hash("same")));
     }
 
     public void Dispose() { _db.Dispose(); _conn.Dispose(); }
