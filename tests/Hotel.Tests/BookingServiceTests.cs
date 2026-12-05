@@ -33,7 +33,8 @@ public class BookingServiceTests : IDisposable
         _db.Clients.Add(new Client { Email = "a@b.c", FullName = "A" });
         _db.SaveChanges();
         _svc = new BookingService(new RoomRepository(_db), new ReservationRepository(_db),
-            new ClientRepository(_db), new EfUnitOfWork(_db), new FakeClock(), _email);
+            new ClientRepository(_db), new EfUnitOfWork(_db), new FakeClock(), _email,
+            new QuestPdfVoucherGenerator(new QrCoderGenerator()));
     }
 
     [Fact] public void Back_to_back_is_not_overlap() => Assert.False(StayRules.Overlaps(D(1), D(3), D(3), D(5)));
@@ -66,6 +67,21 @@ public class BookingServiceTests : IDisposable
         await Assert.ThrowsAsync<ArgumentException>(() => _svc.FindAvailableRoomsAsync(D(5), D(2)));
         await Assert.ThrowsAsync<ArgumentException>(() => _svc.BookAsync(1, 1, D(-1), D(1)));
         await Assert.ThrowsAsync<ArgumentException>(() => _svc.BookAsync(99, 1, D(1), D(2)));
+    }
+
+    [Fact] public async Task Voucher_pdf_only_for_owner()
+    {
+        var r = await _svc.BookAsync(1, 1, D(2), D(5));
+        var pdf = await _svc.GetVoucherPdfAsync(r.Id, 1);
+        Assert.NotNull(pdf);
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf!, 0, 4));
+        Assert.Null(await _svc.GetVoucherPdfAsync(r.Id, 2));
+    }
+
+    [Fact] public void Qr_is_a_png()
+    {
+        var png = new QrCoderGenerator().GeneratePng("HB-TEST");
+        Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, png[..4]);
     }
 
     public void Dispose() { _db.Dispose(); _conn.Dispose(); }

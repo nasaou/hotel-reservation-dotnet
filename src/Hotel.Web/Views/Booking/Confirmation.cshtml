@@ -9,4 +9,4 @@
 <tr><th>Nights</th><td>@Model.Nights</td></tr>
 <tr><th>Total</th><td>@Model.TotalPrice.ToString("0.00")</td></tr>
 </table>
-<a asp-action="Mine" class="btn btn-outline-primary">My bookings</a>
+<a asp-action="Voucher" asp-route-id="@Model.Id" class="btn btn-primary">Download PDF voucher</a> <a asp-action="Mine" class="btn btn-outline-primary">My bookings</a>

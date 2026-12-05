@@ -12,12 +12,14 @@ public class BookingService
     private readonly IClock _clock;
     private readonly IEmailSender _email;
     private readonly IClientRepository _clients;
+    private readonly IVoucherGenerator _voucher;
 
     public BookingService(IRoomRepository rooms, IReservationRepository reservations,
-        IClientRepository clients, IUnitOfWork uow, IClock clock, IEmailSender email)
+        IClientRepository clients, IUnitOfWork uow, IClock clock, IEmailSender email,
+        IVoucherGenerator voucher)
     {
         _rooms = rooms; _reservations = reservations; _clients = clients;
-        _uow = uow; _clock = clock; _email = email;
+        _uow = uow; _clock = clock; _email = email; _voucher = voucher;
     }
 
     public async Task<List<Room>> FindAvailableRoomsAsync(DateOnly checkIn, DateOnly checkOut,
@@ -75,4 +77,11 @@ public class BookingService
 
     public Task<List<Reservation>> ListForClientAsync(int clientId, CancellationToken ct = default)
         => _reservations.ListByClientAsync(clientId, ct);
+
+    /// PDF voucher, only for the booking's owner.
+    public async Task<byte[]?> GetVoucherPdfAsync(int reservationId, int clientId, CancellationToken ct = default)
+    {
+        var r = await GetForClientAsync(reservationId, clientId, ct);
+        return r == null ? null : _voucher.GeneratePdf(r);
+    }
 }

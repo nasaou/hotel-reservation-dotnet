@@ -18,6 +18,8 @@ public static class DependencyInjection
         s.AddSingleton<IClock, SystemClock>();
         s.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         s.AddSingleton<IEmailSender>(_ => new FileEmailSender(emailLogPath));
+        s.AddSingleton<IQrCodeGenerator, QrCoderGenerator>();
+        s.AddSingleton<IVoucherGenerator, QuestPdfVoucherGenerator>();
         s.AddScoped<BookingService>();
         s.AddScoped<ClientAccountService>();
         return s;

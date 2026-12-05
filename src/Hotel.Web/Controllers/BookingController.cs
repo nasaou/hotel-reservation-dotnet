@@ -31,5 +31,11 @@ public class BookingController(BookingService booking) : Controller
         return r == null ? NotFound() : View(r);
     }
 
+    public async Task<IActionResult> Voucher(int id)
+    {
+        var pdf = await booking.GetVoucherPdfAsync(id, ClientId);
+        return pdf == null ? NotFound() : File(pdf, "application/pdf", $"voucher-{id}.pdf");
+    }
+
     public async Task<IActionResult> Mine() => View(await booking.ListForClientAsync(ClientId));
 }
