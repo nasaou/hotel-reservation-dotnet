@@ -1,3 +1,4 @@
+using Hotel.Application.Abstractions;
 using Hotel.Domain;
 
 namespace Hotel.Infrastructure;
@@ -5,9 +6,12 @@ namespace Hotel.Infrastructure;
 /// Creates the SQLite file and demo rooms on first run.
 public static class DbSeeder
 {
-    public static void EnsureCreatedAndSeed(HotelDbContext db)
+    public static void EnsureCreatedAndSeed(HotelDbContext db, IPasswordHasher hasher)
     {
         db.Database.EnsureCreated();
+        if (!db.Users.Any())   // demo admin for the back office: change the password in real use
+            db.Users.Add(new AppUser { Email = "admin@hotel.local", FullName = "Administrator", Role = UserRole.Admin, PasswordHash = hasher.Hash("Admin12345") });
+        db.SaveChanges();
         if (db.RoomTypes.Any()) return;
         var single = new RoomType { Name = "Single", Description = "Cosy room for one guest, city view.", PricePerNight = 60m, Capacity = 1 };
         var dbl = new RoomType { Name = "Double", Description = "Queen bed, balcony, free breakfast.", PricePerNight = 95m, Capacity = 2 };
