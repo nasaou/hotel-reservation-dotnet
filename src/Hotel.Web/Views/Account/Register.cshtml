@@ -1,10 +1,14 @@
-@{ ViewData["Title"] = "Create account"; }
-<h2>Create your account</h2>
-@if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
-<form method="post" class="col-md-5">
-  <div class="mb-3"><label class="form-label">Full name</label><input name="fullName" class="form-control" required></div>
-  <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required></div>
-  <div class="mb-3"><label class="form-label">Phone</label><input name="phone" class="form-control"></div>
-  <div class="mb-3"><label class="form-label">Password (8+ characters)</label><input type="password" name="password" class="form-control" minlength="8" required></div>
-  <button class="btn btn-primary">Register</button>
-</form>
+@{ ViewData["Title"] = "Create account"; var f = Context.Request.HasFormContentType ? Context.Request.Form : null; }
+<div class="auth-wrap">
+  <h2>Create your account</h2>
+  <p class="text-muted">It takes a minute, then you can book.</p>
+  @if (ViewBag.Error != null) { <div class="alert alert-danger" role="alert">@ViewBag.Error</div> }
+  <form method="post" class="panel needs-check" novalidate>
+    <div class="mb-3"><label class="form-label" for="fullName">Full name</label><input id="fullName" name="fullName" class="form-control" autocomplete="name" value="@f?["fullName"]" required><div class="invalid-feedback">Please enter your name.</div></div>
+    <div class="mb-3"><label class="form-label" for="email">Email</label><input id="email" type="email" name="email" class="form-control" autocomplete="email" value="@f?["email"]" required><div class="invalid-feedback">Enter a valid email address.</div></div>
+    <div class="mb-3"><label class="form-label" for="phone">Phone <span class="fw-normal">(optional)</span></label><input id="phone" name="phone" class="form-control" autocomplete="tel" value="@f?["phone"]"></div>
+    <div class="mb-4"><label class="form-label" for="password">Password</label><input id="password" type="password" name="password" class="form-control" minlength="8" autocomplete="new-password" required><div class="form-text">At least 8 characters.</div><div class="invalid-feedback">Use at least 8 characters.</div></div>
+    <button class="btn btn-primary w-100">Create account</button>
+    <p class="text-center text-muted mt-3 mb-0">Already registered? <a asp-action="Login">Sign in</a></p>
+  </form>
+</div>

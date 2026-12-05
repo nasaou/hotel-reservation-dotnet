@@ -1,12 +1,19 @@
 @model Hotel.Domain.Reservation
 @{ ViewData["Title"] = "Booking confirmed"; }
-<div class="alert alert-success"><h4 class="alert-heading">Booking confirmed</h4>A confirmation email was written to the email log.</div>
-<table class="table col-md-6" style="max-width:520px">
-<tr><th>Code</th><td>@Model.Code</td></tr>
-<tr><th>Room</th><td>@Model.Room!.RoomType!.Name, @Model.Room.Number</td></tr>
-<tr><th>Check-in</th><td>@Model.CheckIn.ToString("yyyy-MM-dd")</td></tr>
-<tr><th>Check-out</th><td>@Model.CheckOut.ToString("yyyy-MM-dd")</td></tr>
-<tr><th>Nights</th><td>@Model.Nights</td></tr>
-<tr><th>Total</th><td>@Model.TotalPrice.ToString("0.00")</td></tr>
-</table>
-<a asp-action="Voucher" asp-route-id="@Model.Id" class="btn btn-primary">Download PDF voucher</a> <a asp-action="Mine" class="btn btn-outline-primary">My bookings</a>
+<div class="mx-auto mt-4" style="max-width:640px">
+  <div class="success-mark">&#10003;</div>
+  <h2>Booking confirmed</h2>
+  <p class="text-muted">A confirmation email was sent. Show the voucher QR code at reception.</p>
+  <div class="panel mt-3">
+    <div class="detail-row"><span>Reservation code</span><b class="code-pill">@Model.Code</b></div>
+    <div class="detail-row"><span>Room</span><b>@Model.Room!.RoomType!.Name, @Model.Room.Number</b></div>
+    <div class="detail-row"><span>Check-in</span><b>@Model.CheckIn.ToString("ddd d MMM yyyy")</b></div>
+    <div class="detail-row"><span>Check-out</span><b>@Model.CheckOut.ToString("ddd d MMM yyyy")</b></div>
+    <div class="detail-row"><span>Nights</span><b>@Model.Nights</b></div>
+    <div class="detail-row"><span>Total</span><b class="fs-5">@Model.TotalPrice.ToString("0.00")</b></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a asp-action="Voucher" asp-route-id="@Model.Id" class="btn btn-primary">Download PDF voucher</a>
+    <a asp-action="Mine" class="btn btn-outline-primary">My bookings</a>
+  </div>
+</div>

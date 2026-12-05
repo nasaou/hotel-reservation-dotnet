@@ -1,9 +1,15 @@
 @model List<Hotel.Domain.Reservation>
 @{ ViewData["Title"] = "My bookings"; }
-<h2>My bookings</h2>
-@if (!Model.Any()) { <p>No bookings yet.</p> }
-else {
-<table class="table"><thead><tr><th>Code</th><th>Room</th><th>Dates</th><th>Total</th><th>Status</th></tr></thead><tbody>
-@foreach (var r in Model) {
-<tr><td><a asp-action="Confirmation" asp-route-id="@r.Id">@r.Code</a></td><td>@r.Room!.RoomType!.Name @r.Room.Number</td><td>@r.CheckIn.ToString("yyyy-MM-dd") to @r.CheckOut.ToString("yyyy-MM-dd")</td><td>@r.TotalPrice.ToString("0.00")</td><td>@r.Status</td></tr> }
-</tbody></table> }
+<h2 class="mt-4 mb-3">My bookings</h2>
+@if (!Model.Any()) {
+  <div class="panel empty"><h4>No bookings yet</h4><p class="mb-3">Pick your dates and your first stay will show up here.</p><a class="btn btn-primary" asp-controller="Home" asp-action="Index">Find a room</a></div>
+} else {
+  foreach (var r in Model) {
+  <div class="booking-row row align-items-center g-2">
+    <div class="col-md-3"><a class="code" asp-action="Confirmation" asp-route-id="@r.Id">@r.Code</a></div>
+    <div class="col-md-3">@r.Room!.RoomType!.Name <span class="text-muted">&middot; @r.Room.Number</span></div>
+    <div class="col-md-3 text-muted">@r.CheckIn.ToString("d MMM") to @r.CheckOut.ToString("d MMM yyyy")</div>
+    <div class="col-md-1 fw-bold">@r.TotalPrice.ToString("0.00")</div>
+    <div class="col-md-2 text-md-end"><span class="badge-status st-@r.Status">@r.Status</span></div>
+  </div> }
+}

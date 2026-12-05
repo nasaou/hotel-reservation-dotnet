@@ -1,11 +1,21 @@
 @{ ViewData["Title"] = "Hotel Atlas"; var d = DateTime.Today; }
-<div class="p-5 mb-4 bg-light rounded-3">
-  <h1 class="display-6">Book your stay at Hotel Atlas</h1>
-  <p class="lead">Pick your dates and see the rooms available right now.</p>
-  <form method="get" asp-controller="Rooms" asp-action="Index" class="row g-2">
-    <div class="col-md-3"><label class="form-label">Check-in</label><input type="date" name="checkIn" class="form-control" value="@d.AddDays(1).ToString("yyyy-MM-dd")" min="@d.ToString("yyyy-MM-dd")"></div>
-    <div class="col-md-3"><label class="form-label">Check-out</label><input type="date" name="checkOut" class="form-control" value="@d.AddDays(3).ToString("yyyy-MM-dd")"></div>
-    <div class="col-md-2"><label class="form-label">Guests</label><input type="number" name="guests" min="1" max="4" value="2" class="form-control"></div>
-    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100">Search rooms</button></div>
-  </form>
+<section class="hero">
+  <h1>Book your stay at Hotel Atlas</h1>
+  <p>Pick your dates and see the rooms available right now. Confirmed in one click.</p>
+</section>
+<form method="get" asp-controller="Rooms" asp-action="Index" class="search-card row g-3 align-items-end">
+  <div class="col-md-3 col-6"><label class="form-label" for="checkIn">Check-in</label><input id="checkIn" type="date" name="checkIn" class="form-control" required value="@d.AddDays(1).ToString("yyyy-MM-dd")" min="@d.ToString("yyyy-MM-dd")"></div>
+  <div class="col-md-3 col-6"><label class="form-label" for="checkOut">Check-out</label><input id="checkOut" type="date" name="checkOut" class="form-control" required value="@d.AddDays(3).ToString("yyyy-MM-dd")" min="@d.AddDays(1).ToString("yyyy-MM-dd")"></div>
+  <div class="col-md-3 col-6"><label class="form-label" for="guests">Guests</label><input id="guests" type="number" name="guests" min="1" max="4" value="2" class="form-control" required></div>
+  <div class="col-md-3 col-6"><button class="btn btn-primary w-100">Search rooms</button></div>
+</form>
+<div class="perks">
+  <div class="perk">Only free rooms<small>Dates in, availability out</small></div>
+  <div class="perk">Instant confirmation<small>Email and PDF voucher</small></div>
+  <div class="perk">QR at reception<small>Show it, check in</small></div>
 </div>
+<script>
+const ci=document.getElementById('checkIn'),co=document.getElementById('checkOut');
+function nextDay(v){const x=new Date(v);x.setDate(x.getDate()+1);return x.toISOString().slice(0,10)}
+ci.addEventListener('change',()=>{co.min=nextDay(ci.value);if(co.value<=ci.value)co.value=nextDay(ci.value)});
+</script>

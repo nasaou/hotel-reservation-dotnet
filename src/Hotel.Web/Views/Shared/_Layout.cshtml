@@ -1,15 +1,23 @@
+@{ var ctl = ViewContext.RouteData.Values["controller"]?.ToString(); }
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@ViewData["Title"] - Hotel Atlas</title>
-<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"></head>
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="~/css/site.css"></head>
 <body>
-<nav class="navbar navbar-expand navbar-dark bg-dark mb-4"><div class="container">
-  <a class="navbar-brand" asp-controller="Home" asp-action="Index">Hotel Atlas</a>
-  <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Index">Rooms</a></li>
-  @if (User.Identity?.IsAuthenticated == true) { <li class="nav-item"><a class="nav-link" asp-controller="Booking" asp-action="Mine">My bookings</a></li> }</ul>
+<nav class="navbar navbar-expand ha-nav"><div class="container">
+  <a class="brand me-4" asp-controller="Home" asp-action="Index">Hotel <span>Atlas</span></a>
+  <ul class="navbar-nav me-auto">
+    <li class="nav-item"><a class="nav-link @(ctl == "Rooms" ? "active" : "")" asp-controller="Rooms" asp-action="Index">Rooms</a></li>
+    @if (User.Identity?.IsAuthenticated == true) { <li class="nav-item"><a class="nav-link @(ctl == "Booking" ? "active" : "")" asp-controller="Booking" asp-action="Mine">My bookings</a></li> }
+  </ul>
   @if (User.Identity?.IsAuthenticated == true) {
-    <form method="post" asp-controller="Account" asp-action="Logout" class="d-flex align-items-center"><span class="navbar-text me-3">@User.Identity.Name</span><button class="btn btn-sm btn-outline-light">Sign out</button></form> }
-  else { <a class="btn btn-sm btn-outline-light me-2" asp-controller="Account" asp-action="Login">Sign in</a><a class="btn btn-sm btn-light" asp-controller="Account" asp-action="Register">Register</a> }
+    <form method="post" asp-controller="Account" asp-action="Logout" class="d-flex align-items-center gap-3"><span class="who d-none d-sm-inline">@User.Identity.Name</span><button class="btn btn-sm btn-outline-primary">Sign out</button></form> }
+  else { <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" asp-controller="Account" asp-action="Login">Sign in</a><a class="btn btn-sm btn-primary" asp-controller="Account" asp-action="Register">Register</a></div> }
 </div></nav>
-<main class="container pb-5">@RenderBody()</main>
+<main class="container pb-4">@RenderBody()</main>
+<footer class="container ha-foot">Hotel Atlas &middot; Mini-Projet DotNet 2026/27</footer>
+<script>
+document.querySelectorAll('form.needs-check').forEach(f=>f.addEventListener('submit',e=>{if(!f.checkValidity()){e.preventDefault();e.stopPropagation()}f.classList.add('was-validated')}));
+</script>
 </body></html>
