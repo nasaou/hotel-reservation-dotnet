@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Hotel.Web.Controllers;
 
 [Authorize]
-public class BookingController(BookingService booking) : Controller
+public class BookingController(BookingService booking, ILogger<BookingController> log) : Controller
 {
     private int ClientId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -16,10 +16,12 @@ public class BookingController(BookingService booking) : Controller
         try
         {
             var r = await booking.BookAsync(ClientId, roomId, checkIn, checkOut);
+            log.LogInformation("Reservation {Code} created for client {ClientId}", r.Code, ClientId);
             return RedirectToAction(nameof(Confirmation), new { id = r.Id });
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException)
         {
+            log.LogWarning("Booking rejected for client {ClientId}: {Reason}", ClientId, e.Message);
             TempData["Error"] = e.Message;
             return RedirectToAction("Index", "Rooms", new { checkIn, checkOut });
         }

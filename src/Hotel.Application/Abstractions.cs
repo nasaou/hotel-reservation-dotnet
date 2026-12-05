@@ -25,6 +25,7 @@ public interface IClientRepository
     Task<Client?> GetByEmailAsync(string email, CancellationToken ct = default);
     Task<Client?> GetByIdAsync(int id, CancellationToken ct = default);
     Task AddAsync(Client client, CancellationToken ct = default);
+    void Remove(Client client);
 }
 
 public interface IUnitOfWork { Task SaveChangesAsync(CancellationToken ct = default); }

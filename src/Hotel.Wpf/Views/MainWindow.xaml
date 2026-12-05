@@ -1,0 +1,137 @@
+<Window x:Class="Hotel.Wpf.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hotel back office" Width="1100" Height="680" WindowStartupLocation="CenterScreen">
+    <TabControl x:Name="Tabs" Margin="6">
+        <TabItem Header="Dashboard">
+            <Grid Margin="10" DataContext="{Binding Dashboard}">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <Button Content="Refresh" Command="{Binding RefreshCommand}" HorizontalAlignment="Left" Padding="10,3"/>
+                <TextBlock Grid.Row="1" Text="{Binding Summary}" FontSize="16" Margin="0,12"/>
+                <ListBox Grid.Row="2" ItemsSource="{Binding Alerts}" DisplayMemberPath="Message"/>
+            </Grid>
+        </TabItem>
+        <TabItem Header="Reservations">
+            <Grid Margin="10" DataContext="{Binding Reservations}">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <WrapPanel Margin="0,0,0,8">
+                    <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Width="180" Margin="0,0,8,0" ToolTip="Search code, client, email, room"/>
+                    <ComboBox ItemsSource="{Binding StatusChoices}" SelectedItem="{Binding StatusFilter}" Width="110" Margin="0,0,8,0"/>
+                    <ComboBox ItemsSource="{Binding SortChoices}" SelectedItem="{Binding SortBy}" Width="90" Margin="0,0,8,0"/>
+                    <CheckBox Content="Descending" IsChecked="{Binding Descending}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Button Content="Search" Command="{Binding SearchCommand}" Padding="10,3" Margin="0,0,16,0"/>
+                    <Button Content="Export CSV" Command="{Binding ExportCsvCommand}" Padding="10,3" Margin="0,0,6,0"/>
+                    <Button Content="Export Excel" Command="{Binding ExportExcelCommand}" Padding="10,3"/>
+                </WrapPanel>
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Code" Binding="{Binding Code}"/>
+                        <DataGridTextColumn Header="Client" Binding="{Binding Client}" Width="*"/>
+                        <DataGridTextColumn Header="Room" Binding="{Binding Room}"/>
+                        <DataGridTextColumn Header="Check-in" Binding="{Binding CheckIn}"/>
+                        <DataGridTextColumn Header="Check-out" Binding="{Binding CheckOut}"/>
+                        <DataGridTextColumn Header="Total" Binding="{Binding Total}"/>
+                        <DataGridTextColumn Header="Paid" Binding="{Binding Paid}"/>
+                        <DataGridTextColumn Header="Balance" Binding="{Binding Balance}"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <WrapPanel Grid.Row="2" Margin="0,8,0,0">
+                    <Button Content="&lt; Prev" Command="{Binding PrevCommand}" Padding="8,3"/>
+                    <TextBlock Text="{Binding PageInfo}" VerticalAlignment="Center" Margin="10,0"/>
+                    <Button Content="Next &gt;" Command="{Binding NextCommand}" Padding="8,3" Margin="0,0,24,0"/>
+                    <Button Content="Check in" Command="{Binding CheckInCommand}" Padding="8,3" Margin="0,0,6,0"/>
+                    <Button Content="Check out" Command="{Binding CheckOutCommand}" Padding="8,3" Margin="0,0,6,0"/>
+                    <Button Content="Cancel reservation" Command="{Binding CancelCommand}" Padding="8,3" Margin="0,0,24,0"/>
+                    <TextBox Text="{Binding PaymentText, UpdateSourceTrigger=PropertyChanged}" Width="80" Margin="0,0,6,0" ToolTip="Amount"/>
+                    <ComboBox ItemsSource="{Binding MethodChoices}" SelectedItem="{Binding Method}" Width="80" Margin="0,0,6,0"/>
+                    <Button Content="Record payment" Command="{Binding PayCommand}" Padding="8,3"/>
+                </WrapPanel>
+            </Grid>
+        </TabItem>
+        <TabItem Header="Rooms">
+            <Grid Margin="10" DataContext="{Binding Catalog}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <DockPanel Margin="0,0,8,0">
+                    <TextBlock DockPanel.Dock="Top" Text="Room types" FontWeight="Bold"/>
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <TextBox Text="{Binding TypeName}" Width="90" ToolTip="Name" Margin="0,0,4,4"/>
+                        <TextBox Text="{Binding TypeDesc}" Width="120" ToolTip="Description" Margin="0,0,4,4"/>
+                        <TextBox Text="{Binding TypePrice}" Width="55" ToolTip="Price per night" Margin="0,0,4,4"/>
+                        <TextBox Text="{Binding TypeCapacity}" Width="35" ToolTip="Capacity" Margin="0,0,4,4"/>
+                        <Button Content="Add type" Command="{Binding AddTypeCommand}" Padding="8,2" Margin="0,0,4,4"/>
+                        <Button Content="Import CSV..." Command="{Binding ImportCsvCommand}" Padding="8,2" Margin="0,0,4,4"/>
+                    </WrapPanel>
+                    <ListView ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}">
+                        <ListView.View><GridView>
+                            <GridViewColumn Header="Name" DisplayMemberBinding="{Binding Name}" Width="110"/>
+                            <GridViewColumn Header="Price" DisplayMemberBinding="{Binding PricePerNight}" Width="70"/>
+                            <GridViewColumn Header="Capacity" DisplayMemberBinding="{Binding Capacity}" Width="70"/>
+                        </GridView></ListView.View>
+                    </ListView>
+                </DockPanel>
+                <DockPanel Grid.Column="1">
+                    <TextBlock DockPanel.Dock="Top" Text="Rooms (availability: active / out of service)" FontWeight="Bold"/>
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <TextBox Text="{Binding RoomNumber}" Width="70" ToolTip="Room number" Margin="0,0,4,0"/>
+                        <Button Content="Add room to selected type" Command="{Binding AddRoomCommand}" Padding="8,2" Margin="0,0,4,0"/>
+                        <Button Content="Toggle in service" Command="{Binding ToggleRoomCommand}" Padding="8,2"/>
+                    </WrapPanel>
+                    <ListView ItemsSource="{Binding Rooms}" SelectedItem="{Binding SelectedRoom}">
+                        <ListView.View><GridView>
+                            <GridViewColumn Header="Number" DisplayMemberBinding="{Binding Number}" Width="70"/>
+                            <GridViewColumn Header="Type" DisplayMemberBinding="{Binding RoomType.Name}" Width="110"/>
+                            <GridViewColumn Header="Active" DisplayMemberBinding="{Binding IsActive}" Width="60"/>
+                        </GridView></ListView.View>
+                    </ListView>
+                </DockPanel>
+            </Grid>
+        </TabItem>
+        <TabItem Header="Clients">
+            <DockPanel Margin="10" DataContext="{Binding Clients}">
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="200" Margin="0,0,6,0"/>
+                    <Button Content="Search" Command="{Binding SearchCommand}" Padding="8,2"/>
+                </WrapPanel>
+                <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <TextBox Text="{Binding Email}" Width="170" ToolTip="Email" Margin="0,0,4,0"/>
+                    <TextBox Text="{Binding FullName}" Width="150" ToolTip="Full name" Margin="0,0,4,0"/>
+                    <TextBox Text="{Binding Phone}" Width="100" ToolTip="Phone" Margin="0,0,8,0"/>
+                    <Button Content="Add" Command="{Binding AddCommand}" Padding="8,2" Margin="0,0,4,0"/>
+                    <Button Content="Update selected" Command="{Binding UpdateCommand}" Padding="8,2" Margin="0,0,4,0"/>
+                    <Button Content="Delete selected" Command="{Binding DeleteCommand}" Padding="8,2"/>
+                </WrapPanel>
+                <ListView ItemsSource="{Binding Clients}" SelectedItem="{Binding Selected}">
+                    <ListView.View><GridView>
+                        <GridViewColumn Header="Name" DisplayMemberBinding="{Binding FullName}" Width="180"/>
+                        <GridViewColumn Header="Email" DisplayMemberBinding="{Binding Email}" Width="220"/>
+                        <GridViewColumn Header="Phone" DisplayMemberBinding="{Binding Phone}" Width="120"/>
+                    </GridView></ListView.View>
+                </ListView>
+            </DockPanel>
+        </TabItem>
+        <TabItem Header="Employees">
+            <DockPanel Margin="10" DataContext="{Binding Staff}">
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="200" Margin="0,0,6,0"/>
+                    <Button Content="Search" Command="{Binding SearchCommand}" Padding="8,2"/>
+                </WrapPanel>
+                <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <TextBox Text="{Binding Email}" Width="170" ToolTip="Email" Margin="0,0,4,0"/>
+                    <TextBox Text="{Binding FullName}" Width="150" ToolTip="Full name" Margin="0,0,4,0"/>
+                    <PasswordBox x:Name="NewPwd" Width="110" ToolTip="Password (8+ characters)" Margin="0,0,4,0"/>
+                    <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding Role}" Width="90" Margin="0,0,8,0"/>
+                    <Button Content="Add" Command="{Binding AddCommand}" Padding="8,2" Margin="0,0,4,0"/>
+                    <Button Content="Delete selected" Command="{Binding DeleteCommand}" Padding="8,2"/>
+                </WrapPanel>
+                <ListView ItemsSource="{Binding Users}" SelectedItem="{Binding Selected}">
+                    <ListView.View><GridView>
+                        <GridViewColumn Header="Name" DisplayMemberBinding="{Binding FullName}" Width="180"/>
+                        <GridViewColumn Header="Email" DisplayMemberBinding="{Binding Email}" Width="220"/>
+                        <GridViewColumn Header="Role" DisplayMemberBinding="{Binding Role}" Width="100"/>
+                    </GridView></ListView.View>
+                </ListView>
+            </DockPanel>
+        </TabItem>
+    </TabControl>
+</Window>

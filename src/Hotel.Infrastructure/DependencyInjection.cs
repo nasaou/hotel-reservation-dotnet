@@ -28,6 +28,7 @@ public static class DependencyInjection
         s.AddScoped<IPaymentRepository, PaymentRepository>();
         s.AddSingleton<IReservationExcelExporter, ClosedXmlReservationExporter>();
         s.AddScoped<StaffService>();
+        s.AddScoped<ClientAdminService>();
         s.AddScoped<CatalogService>();
         s.AddScoped<ReservationAdminService>();
         s.AddScoped<DashboardService>();

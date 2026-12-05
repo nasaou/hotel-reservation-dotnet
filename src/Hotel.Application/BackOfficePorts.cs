@@ -13,6 +13,7 @@ public interface IUserRepository
 
 public interface IClientQueries
 {
+    Task<bool> HasReservationsAsync(int clientId, CancellationToken ct = default);
     Task<PagedResult<Client>> SearchAsync(string? text, int page, int pageSize, CancellationToken ct = default);
 }
 

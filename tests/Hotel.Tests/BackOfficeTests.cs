@@ -147,3 +147,35 @@ public class BackOfficeTests : IDisposable
 
     public void Dispose() { _db.Dispose(); _conn.Dispose(); }
 }
+
+public class ClientAdminTests : IDisposable
+{
+    private readonly SqliteConnection _conn = new("DataSource=:memory:");
+    private readonly HotelDbContext _db;
+    private readonly ClientAdminService _svc;
+    public ClientAdminTests()
+    {
+        _conn.Open();
+        _db = new HotelDbContext(new DbContextOptionsBuilder<HotelDbContext>().UseSqlite(_conn).Options);
+        _db.Database.EnsureCreated();
+        _svc = new ClientAdminService(new ClientRepository(_db), new ClientQueries(_db), new Pbkdf2PasswordHasher(), new EfUnitOfWork(_db));
+    }
+    [Fact] public async Task Create_update_search_delete()
+    {
+        var c = await _svc.CreateAsync("Zed@X.io", "Zed", "0600");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.CreateAsync("zed@x.io", "Other", ""));
+        await _svc.UpdateAsync(c.Id, "Zed Z", "0611");
+        Assert.Equal("Zed Z", (await _svc.SearchAsync("zed")).Items.Single().FullName);
+        await _svc.DeleteAsync(c.Id);
+        Assert.Empty((await _svc.SearchAsync(null)).Items);
+    }
+    [Fact] public async Task Client_with_reservation_cannot_be_deleted()
+    {
+        var c = await _svc.CreateAsync("a@x.io", "A", "");
+        var t = new RoomType { Name = "D", PricePerNight = 50m, Capacity = 2 }; var room = new Room { Number = "1", RoomType = t };
+        _db.Reservations.Add(new Reservation { Code = "R", ClientId = c.Id, Room = room, CheckIn = new(2026, 12, 6), CheckOut = new(2026, 12, 7), TotalPrice = 50m });
+        await _db.SaveChangesAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.DeleteAsync(c.Id));
+    }
+    public void Dispose() { _db.Dispose(); _conn.Dispose(); }
+}

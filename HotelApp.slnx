@@ -4,6 +4,7 @@
     <Project Path="src/Hotel.Domain/Hotel.Domain.csproj" />
     <Project Path="src/Hotel.Infrastructure/Hotel.Infrastructure.csproj" />
     <Project Path="src/Hotel.Web/Hotel.Web.csproj" />
+    <Project Path="src/Hotel.Wpf/Hotel.Wpf.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Hotel.Tests/Hotel.Tests.csproj" />

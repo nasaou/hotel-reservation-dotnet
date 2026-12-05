@@ -46,6 +46,7 @@ public class ClientRepository(HotelDbContext db) : IClientRepository
         db.Clients.FirstOrDefaultAsync(c => c.Id == id, ct);
     public async Task AddAsync(Client client, CancellationToken ct = default) =>
         await db.Clients.AddAsync(client, ct);
+    public void Remove(Client client) => db.Clients.Remove(client);
 }
 
 public class EfUnitOfWork(HotelDbContext db) : IUnitOfWork
