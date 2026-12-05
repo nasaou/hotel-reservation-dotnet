@@ -17,7 +17,12 @@ public static class DependencyInjection
         s.AddScoped<IUnitOfWork, EfUnitOfWork>();
         s.AddSingleton<IClock, SystemClock>();
         s.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
-        s.AddSingleton<IEmailSender>(_ => new FileEmailSender(emailLogPath));
+        s.AddSingleton<IEmailSender>(_ =>
+        {
+            var file = new FileEmailSender(emailLogPath);
+            var smtp = SmtpSettings.FromEnvironment();          // null unless HOTEL_SMTP_HOST is set
+            return smtp == null ? file : new SmtpEmailSender(smtp, file);
+        });
         s.AddSingleton<IQrCodeGenerator, QrCoderGenerator>();
         s.AddSingleton<IVoucherGenerator, QuestPdfVoucherGenerator>();
         s.AddScoped<IUserRepository, UserRepository>();
