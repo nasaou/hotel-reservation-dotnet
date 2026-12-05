@@ -65,7 +65,7 @@ A reservation moves forward only: Pending, Confirmed, CheckedIn, CheckedOut. It 
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tests-dark.svg"><img alt="Test count per milestone: 9, 11, 22, 24, 26, 32" src="docs/images/tests.svg" width="100%"></picture></p>
 
-32 automated tests pass. They cover overlap rules, booking, the voucher and QR (the QR decodes to the reservation code), owner-only access, staff, catalog, payments, status rules, search/sort/paging, dashboard alerts, CSV and Excel export, CSV import and SMTP failure handling. Security basics: salted PBKDF2 password hashes, anti-forgery tokens, owner-only vouchers, and CSV export that neutralises spreadsheet formulas.
+33 automated tests pass. They cover overlap rules, booking, the voucher and QR (the QR decodes to the reservation code), owner-only access, staff, catalog, payments, status rules, search/sort/paging, dashboard alerts, CSV and Excel export, CSV import and SMTP failure handling. Security basics: salted PBKDF2 password hashes, anti-forgery tokens, owner-only vouchers, and CSV export that neutralises spreadsheet formulas.
 
 ## How to run (simple steps)
 

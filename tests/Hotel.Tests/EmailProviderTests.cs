@@ -72,7 +72,7 @@ public class EmailProviderTests : IDisposable
     [Fact] public async Task Resend_failure_is_logged_and_does_not_throw()
     {
         var path = Path.Combine(Path.GetTempPath(), $"mail-{Guid.NewGuid():N}.log");
-        var sender = new ResendEmailSender((_, _, _, _) => throw new InvalidOperationException("simulated API failure"), new FileEmailSender(path));
+        var sender = new ResendEmailSender((_, _, _, _, _) => throw new InvalidOperationException("simulated API failure"), new FileEmailSender(path));
         await sender.SendAsync("x@y.z", "Hello", "body");
         var text = await File.ReadAllTextAsync(path);
         Assert.Contains("TO:x@y.z | Hello", text);

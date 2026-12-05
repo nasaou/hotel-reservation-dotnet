@@ -10,8 +10,10 @@ public class FakeClock : IClock { public DateTime UtcNow { get; set; } = new(202
 public class FakeEmail : IEmailSender
 {
     public List<(string To, string Subject)> Sent = new();
-    public Task SendAsync(string to, string subject, string body, CancellationToken ct = default)
-    { Sent.Add((to, subject)); return Task.CompletedTask; }
+    public List<(string Body, IReadOnlyList<EmailAttachment>? Files)> Details = new();
+    public Task SendAsync(string to, string subject, string body, CancellationToken ct = default,
+        IReadOnlyList<EmailAttachment>? attachments = null)
+    { Sent.Add((to, subject)); Details.Add((body, attachments)); return Task.CompletedTask; }
 }
 
 public class BookingServiceTests : IDisposable
@@ -46,6 +48,21 @@ public class BookingServiceTests : IDisposable
         Assert.Equal(300m, r.TotalPrice);
         Assert.Single(_email.Sent);
         await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.BookAsync(1, 1, D(4), D(6)));
+    }
+
+    [Fact] public async Task Confirmation_email_has_details_and_pdf_voucher()
+    {
+        var r = await _svc.BookAsync(1, 1, D(2), D(5));
+        var (body, files) = Assert.Single(_email.Details);
+        Assert.Contains("Hello A", body);
+        Assert.Contains(r.Code, body);
+        Assert.Contains("Room: 101 (Double)", body);
+        Assert.Contains("Nights: 3", body);
+        Assert.Contains("Total: 300.00", body);
+        var pdf = Assert.Single(files!);
+        Assert.Equal($"voucher-{r.Code}.pdf", pdf.FileName);
+        Assert.Equal("application/pdf", pdf.ContentType);
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf.Content, 0, 4));
     }
 
     [Fact] public async Task Back_to_back_stays_are_allowed()

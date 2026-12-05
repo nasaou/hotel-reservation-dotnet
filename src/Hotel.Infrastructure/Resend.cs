@@ -18,10 +18,10 @@ public record ResendSettings(string ApiKey, string From)
 /// Depends on a single send delegate, not the whole SDK interface, so it is trivial to fake in tests.
 public class ResendEmailSender : IEmailSender
 {
-    private readonly Func<string, string, string, CancellationToken, Task> _send;
+    private readonly Func<string, string, string, CancellationToken, IReadOnlyList<Hotel.Application.Abstractions.EmailAttachment>?, Task> _send;
     private readonly IEmailSender _log;
 
-    public ResendEmailSender(Func<string, string, string, CancellationToken, Task> send, IEmailSender log)
+    public ResendEmailSender(Func<string, string, string, CancellationToken, IReadOnlyList<Hotel.Application.Abstractions.EmailAttachment>?, Task> send, IEmailSender log)
     {
         _send = send;
         _log = log;
@@ -30,20 +30,23 @@ public class ResendEmailSender : IEmailSender
     public static ResendEmailSender Create(ResendSettings settings, IEmailSender log)
     {
         var client = ResendClient.Create(new ResendClientOptions { ApiToken = settings.ApiKey });
-        return new ResendEmailSender(async (to, subject, body, ct) =>
+        return new ResendEmailSender(async (to, subject, body, ct, files) =>
         {
             var msg = new EmailMessage { From = settings.From, Subject = subject, TextBody = body };
             msg.To.Add(to);
+            foreach (var a in files ?? [])
+                msg.Attachments.Add(new Resend.EmailAttachment { Filename = a.FileName, Content = a.Content });
             await client.EmailSendAsync(msg, ct);
         }, log);
     }
 
-    public async Task SendAsync(string to, string subject, string body, CancellationToken ct = default)
+    public async Task SendAsync(string to, string subject, string body, CancellationToken ct = default,
+        IReadOnlyList<Hotel.Application.Abstractions.EmailAttachment>? attachments = null)
     {
-        await _log.SendAsync(to, subject, body, ct);
+        await _log.SendAsync(to, subject, body, ct, attachments);
         try
         {
-            await _send(to, subject, body, ct);
+            await _send(to, subject, body, ct, attachments);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {

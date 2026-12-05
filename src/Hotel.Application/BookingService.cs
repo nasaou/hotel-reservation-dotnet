@@ -53,8 +53,16 @@ public class BookingService
         await _reservations.AddAsync(reservation, ct);
         await _uow.SaveChangesAsync(ct);
 
-        await _email.SendAsync(client.Email, $"Booking confirmed {reservation.Code}",
-            $"Room {room.Number}, {checkIn:yyyy-MM-dd} to {checkOut:yyyy-MM-dd}, total {reservation.TotalPrice:0.00}.", ct);
+        reservation.Client = client; reservation.Room = room;
+        var nights = checkOut.DayNumber - checkIn.DayNumber;
+        var body = $"Hello {client.FullName},\n\nYour booking is confirmed.\n\n" +
+                   $"Reservation code: {reservation.Code}\n" +
+                   $"Room: {room.Number} ({room.RoomType!.Name})\n" +
+                   $"Check-in: {checkIn:yyyy-MM-dd}\nCheck-out: {checkOut:yyyy-MM-dd}\n" +
+                   $"Nights: {nights}\nTotal: {reservation.TotalPrice:0.00}\n\n" +
+                   "Your PDF voucher is attached. Show its QR code at reception.\n\nHotel Atlas";
+        var voucher = new EmailAttachment($"voucher-{reservation.Code}.pdf", _voucher.GeneratePdf(reservation), "application/pdf");
+        await _email.SendAsync(client.Email, $"Booking confirmed {reservation.Code}", body, ct, new[] { voucher });
         return reservation;
     }
 

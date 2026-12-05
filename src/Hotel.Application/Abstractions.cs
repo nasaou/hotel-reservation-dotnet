@@ -38,7 +38,11 @@ public interface IPasswordHasher
     bool Verify(string password, string hash);
 }
 
+/// A file sent along with an email (for example the PDF voucher).
+public record EmailAttachment(string FileName, byte[] Content, string ContentType);
+
 public interface IEmailSender
 {
-    Task SendAsync(string to, string subject, string body, CancellationToken ct = default);
+    Task SendAsync(string to, string subject, string body, CancellationToken ct = default,
+        IReadOnlyList<EmailAttachment>? attachments = null);
 }

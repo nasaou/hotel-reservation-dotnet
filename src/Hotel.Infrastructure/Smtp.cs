@@ -22,14 +22,17 @@ public record SmtpSettings(string Host, int Port, string? User, string? Password
 /// Always writes the log file, then also sends by SMTP. A mail failure is logged but never breaks a booking.
 public class SmtpEmailSender(SmtpSettings settings, IEmailSender log) : IEmailSender
 {
-    public async Task SendAsync(string to, string subject, string body, CancellationToken ct = default)
+    public async Task SendAsync(string to, string subject, string body, CancellationToken ct = default,
+        IReadOnlyList<EmailAttachment>? attachments = null)
     {
-        await log.SendAsync(to, subject, body, ct);
+        await log.SendAsync(to, subject, body, ct, attachments);
         try
         {
             using var client = new SmtpClient(settings.Host, settings.Port) { EnableSsl = settings.UseSsl, Timeout = 10000 };
             if (!string.IsNullOrEmpty(settings.User)) client.Credentials = new NetworkCredential(settings.User, settings.Password);
             using var msg = new MailMessage(settings.From, to, subject, body);
+            foreach (var a in attachments ?? [])
+                msg.Attachments.Add(new Attachment(new MemoryStream(a.Content), a.FileName, a.ContentType));
             await client.SendMailAsync(msg, ct);
         }
         catch (Exception e) when (e is SmtpException or InvalidOperationException or FormatException or OperationCanceledException or System.Net.Sockets.SocketException)

@@ -30,14 +30,16 @@ public class Pbkdf2PasswordHasher : IPasswordHasher
 public class FileEmailSender(string logPath) : IEmailSender
 {
     private static readonly SemaphoreSlim Gate = new(1, 1);
-    public async Task SendAsync(string to, string subject, string body, CancellationToken ct = default)
+    public async Task SendAsync(string to, string subject, string body, CancellationToken ct = default,
+        IReadOnlyList<EmailAttachment>? attachments = null)
     {
         await Gate.WaitAsync(ct);
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(logPath))!);
             await File.AppendAllTextAsync(logPath,
-                $"[{DateTime.UtcNow:O}] TO:{to} | {subject} | {body}{Environment.NewLine}", ct);
+                $"[{DateTime.UtcNow:O}] TO:{to} | {subject} | {body}" +
+                (attachments is { Count: > 0 } ? $" | attachments: {string.Join(", ", attachments.Select(a => a.FileName))}" : "") + Environment.NewLine, ct);
         }
         finally { Gate.Release(); }
     }
