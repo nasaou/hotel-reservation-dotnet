@@ -18,6 +18,7 @@ public class ClientAccountService
     {
         email = email.Trim().ToLowerInvariant();
         if (!email.Contains('@')) throw new ArgumentException("Invalid email.");
+        if (string.IsNullOrWhiteSpace(fullName)) throw new ArgumentException("Full name is required.");
         if (password.Length < 8) throw new ArgumentException("Password must have at least 8 characters.");
         if (await _clients.GetByEmailAsync(email, ct) != null)
             throw new InvalidOperationException("An account with this email already exists.");

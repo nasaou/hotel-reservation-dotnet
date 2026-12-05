@@ -11,11 +11,11 @@ public class AccountController(ClientAccountService accounts) : Controller
     [HttpGet] public IActionResult Register() => View();
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(string email, string fullName, string phone, string password)
+    public async Task<IActionResult> Register(string? email, string? fullName, string? phone, string? password)
     {
         try
         {
-            var c = await accounts.RegisterAsync(email, fullName, phone, password);
+            var c = await accounts.RegisterAsync(email ?? "", fullName ?? "", phone ?? "", password ?? "");
             await SignIn(c.Id, c.FullName);
             return RedirectToAction("Index", "Home");
         }
