@@ -1,7 +1,7 @@
 <Window x:Class="Hotel.Wpf.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Hotel back office" Width="1100" Height="680" WindowStartupLocation="CenterScreen">
+        Background="{StaticResource Sand}" Title="Hotel back office" Width="1100" Height="680" WindowStartupLocation="CenterScreen">
     <TabControl x:Name="Tabs" Margin="6">
         <TabItem Header="Dashboard">
             <Grid Margin="10" DataContext="{Binding Dashboard}">
