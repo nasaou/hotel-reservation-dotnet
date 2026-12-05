@@ -1,6 +1,7 @@
 using Hotel.Infrastructure;
 using Xunit;
 
+[Collection("Env")]
 public class SmtpTests
 {
     [Fact] public async Task Smtp_failure_is_logged_and_does_not_throw()

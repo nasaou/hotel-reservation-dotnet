@@ -8,9 +8,19 @@ namespace Hotel.Infrastructure;
 public static class DependencyInjection
 {
     /// One call wires everything for both presentation layers (MVC and WPF).
+    /// Database: SQLite by default (file at sqlitePath); set HOTEL_DB_PROVIDER=postgres and
+    /// HOTEL_DB_CONNECTION to use PostgreSQL instead (the provider is swappable by config only).
     public static IServiceCollection AddHotel(this IServiceCollection s, string sqlitePath, string emailLogPath)
     {
-        s.AddDbContext<HotelDbContext>(o => o.UseSqlite($"Data Source={sqlitePath}"));
+        var dbProvider = Environment.GetEnvironmentVariable("HOTEL_DB_PROVIDER")?.Trim().ToLowerInvariant();
+        s.AddDbContext<HotelDbContext>(o =>
+        {
+            if (dbProvider == "postgres")
+                o.UseNpgsql(Environment.GetEnvironmentVariable("HOTEL_DB_CONNECTION")
+                    ?? "Host=localhost;Port=5432;Database=hotel;Username=hotel;Password=hotel");
+            else
+                o.UseSqlite($"Data Source={sqlitePath}");
+        });
         s.AddScoped<IRoomRepository, RoomRepository>();
         s.AddScoped<IReservationRepository, ReservationRepository>();
         s.AddScoped<IClientRepository, ClientRepository>();
@@ -20,8 +30,19 @@ public static class DependencyInjection
         s.AddSingleton<IEmailSender>(_ =>
         {
             var file = new FileEmailSender(emailLogPath);
+            var provider = Environment.GetEnvironmentVariable("HOTEL_EMAIL_PROVIDER")?.Trim().ToLowerInvariant();
             var smtp = SmtpSettings.FromEnvironment();          // null unless HOTEL_SMTP_HOST is set
-            return smtp == null ? file : new SmtpEmailSender(smtp, file);
+            var resend = ResendSettings.FromEnvironment();      // null unless RESEND_API_KEY is set
+            return provider switch
+            {
+                "file" => file,
+                "smtp" when smtp != null => new SmtpEmailSender(smtp, file),
+                "resend" when resend != null => ResendEmailSender.Create(resend, file),
+                // Default: SMTP when configured, else Resend when a key exists, else the log file.
+                _ => smtp != null ? new SmtpEmailSender(smtp, file)
+                    : resend != null ? ResendEmailSender.Create(resend, file)
+                    : file,
+            };
         });
         s.AddSingleton<IQrCodeGenerator, QrCoderGenerator>();
         s.AddSingleton<IVoucherGenerator, QuestPdfVoucherGenerator>();

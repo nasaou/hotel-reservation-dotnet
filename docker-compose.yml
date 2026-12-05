@@ -1,0 +1,24 @@
+# Local demo stack: PostgreSQL + Mailpit (fake SMTP with a web inbox).
+#   docker compose up -d
+# Postgres: localhost:5432 (user hotel / password hotel / database hotel)
+# Mailpit SMTP: localhost:1025   Mailpit web inbox: http://localhost:8025
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: hotel
+      POSTGRES_PASSWORD: hotel
+      POSTGRES_DB: hotel
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  pgdata:
