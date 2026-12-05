@@ -107,6 +107,10 @@ Mailpit catches every email the app sends: open http://localhost:8025 for the we
 
 **Resend instead of SMTP (optional).** SMTP stays the default real sender. The Resend API (https://resend.com) is available as a second adapter: set `HOTEL_EMAIL_PROVIDER=resend` and put your key in `RESEND_API_KEY` (environment variable only, never in code or files; `HOTEL_RESEND_FROM` sets the sender). Without a key, it falls back to the log file.
 
+## Presentation
+
+An animated slide deck about the architecture lives in [`presentation/`](presentation/): open `Hotel_Atlas_Deck.html` in any browser (works offline, arrow keys to move, F for fullscreen). A PDF copy is next to it.
+
 ## Honest notes
 
 - The WPF windows were written and compiled on Linux, and the logic behind every button is tested, but the windows have not been opened on Windows yet. Expect small layout fixes on the first run.
