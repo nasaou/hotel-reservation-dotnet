@@ -1,0 +1,11 @@
+@{ ViewData["Title"] = "Hotel Atlas"; var d = DateTime.Today; }
+<div class="p-5 mb-4 bg-light rounded-3">
+  <h1 class="display-6">Book your stay at Hotel Atlas</h1>
+  <p class="lead">Pick your dates and see the rooms available right now.</p>
+  <form method="get" asp-controller="Rooms" asp-action="Index" class="row g-2">
+    <div class="col-md-3"><label class="form-label">Check-in</label><input type="date" name="checkIn" class="form-control" value="@d.AddDays(1).ToString("yyyy-MM-dd")" min="@d.ToString("yyyy-MM-dd")"></div>
+    <div class="col-md-3"><label class="form-label">Check-out</label><input type="date" name="checkOut" class="form-control" value="@d.AddDays(3).ToString("yyyy-MM-dd")"></div>
+    <div class="col-md-2"><label class="form-label">Guests</label><input type="number" name="guests" min="1" max="4" value="2" class="form-control"></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100">Search rooms</button></div>
+  </form>
+</div>

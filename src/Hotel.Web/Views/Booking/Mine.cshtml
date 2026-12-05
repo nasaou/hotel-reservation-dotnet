@@ -1,0 +1,9 @@
+@model List<Hotel.Domain.Reservation>
+@{ ViewData["Title"] = "My bookings"; }
+<h2>My bookings</h2>
+@if (!Model.Any()) { <p>No bookings yet.</p> }
+else {
+<table class="table"><thead><tr><th>Code</th><th>Room</th><th>Dates</th><th>Total</th><th>Status</th></tr></thead><tbody>
+@foreach (var r in Model) {
+<tr><td><a asp-action="Confirmation" asp-route-id="@r.Id">@r.Code</a></td><td>@r.Room!.RoomType!.Name @r.Room.Number</td><td>@r.CheckIn.ToString("yyyy-MM-dd") to @r.CheckOut.ToString("yyyy-MM-dd")</td><td>@r.TotalPrice.ToString("0.00")</td><td>@r.Status</td></tr> }
+</tbody></table> }

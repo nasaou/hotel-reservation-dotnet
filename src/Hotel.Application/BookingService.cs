@@ -65,4 +65,14 @@ public class BookingService
         r.Status = ReservationStatus.Cancelled;
         await _uow.SaveChangesAsync(ct);
     }
+
+    /// Returns the reservation only if it belongs to this client (no peeking at other people's bookings).
+    public async Task<Reservation?> GetForClientAsync(int reservationId, int clientId, CancellationToken ct = default)
+    {
+        var r = await _reservations.GetByIdAsync(reservationId, ct);
+        return r != null && r.ClientId == clientId ? r : null;
+    }
+
+    public Task<List<Reservation>> ListForClientAsync(int clientId, CancellationToken ct = default)
+        => _reservations.ListByClientAsync(clientId, ct);
 }

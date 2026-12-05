@@ -1,0 +1,10 @@
+@{ ViewData["Title"] = "Create account"; }
+<h2>Create your account</h2>
+@if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
+<form method="post" class="col-md-5">
+  <div class="mb-3"><label class="form-label">Full name</label><input name="fullName" class="form-control" required></div>
+  <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required></div>
+  <div class="mb-3"><label class="form-label">Phone</label><input name="phone" class="form-control"></div>
+  <div class="mb-3"><label class="form-label">Password (8+ characters)</label><input type="password" name="password" class="form-control" minlength="8" required></div>
+  <button class="btn btn-primary">Register</button>
+</form>

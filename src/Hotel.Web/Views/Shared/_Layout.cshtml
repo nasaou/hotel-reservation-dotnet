@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@ViewData["Title"] - Hotel Atlas</title>
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"></head>
+<body>
+<nav class="navbar navbar-expand navbar-dark bg-dark mb-4"><div class="container">
+  <a class="navbar-brand" asp-controller="Home" asp-action="Index">Hotel Atlas</a>
+  <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Index">Rooms</a></li>
+  @if (User.Identity?.IsAuthenticated == true) { <li class="nav-item"><a class="nav-link" asp-controller="Booking" asp-action="Mine">My bookings</a></li> }</ul>
+  @if (User.Identity?.IsAuthenticated == true) {
+    <form method="post" asp-controller="Account" asp-action="Logout" class="d-flex align-items-center"><span class="navbar-text me-3">@User.Identity.Name</span><button class="btn btn-sm btn-outline-light">Sign out</button></form> }
+  else { <a class="btn btn-sm btn-outline-light me-2" asp-controller="Account" asp-action="Login">Sign in</a><a class="btn btn-sm btn-light" asp-controller="Account" asp-action="Register">Register</a> }
+</div></nav>
+<main class="container pb-5">@RenderBody()</main>
+</body></html>

@@ -1,0 +1,12 @@
+@model Hotel.Domain.Reservation
+@{ ViewData["Title"] = "Booking confirmed"; }
+<div class="alert alert-success"><h4 class="alert-heading">Booking confirmed</h4>A confirmation email was written to the email log.</div>
+<table class="table col-md-6" style="max-width:520px">
+<tr><th>Code</th><td>@Model.Code</td></tr>
+<tr><th>Room</th><td>@Model.Room!.RoomType!.Name, @Model.Room.Number</td></tr>
+<tr><th>Check-in</th><td>@Model.CheckIn.ToString("yyyy-MM-dd")</td></tr>
+<tr><th>Check-out</th><td>@Model.CheckOut.ToString("yyyy-MM-dd")</td></tr>
+<tr><th>Nights</th><td>@Model.Nights</td></tr>
+<tr><th>Total</th><td>@Model.TotalPrice.ToString("0.00")</td></tr>
+</table>
+<a asp-action="Mine" class="btn btn-outline-primary">My bookings</a>

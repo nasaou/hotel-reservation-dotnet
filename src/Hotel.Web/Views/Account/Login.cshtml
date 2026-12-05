@@ -1,0 +1,9 @@
+@{ ViewData["Title"] = "Sign in"; }
+<h2>Sign in</h2>
+@if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
+<form method="post" class="col-md-4">
+  <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl">
+  <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required></div>
+  <div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
+  <button class="btn btn-primary">Sign in</button> <a asp-action="Register" class="ms-2">Create account</a>
+</form>

@@ -25,7 +25,12 @@ public class ReservationRepository(HotelDbContext db) : IReservationRepository
         await db.Reservations.AddAsync(reservation, ct);
 
     public Task<Reservation?> GetByIdAsync(int id, CancellationToken ct = default) =>
-        db.Reservations.FirstOrDefaultAsync(r => r.Id == id, ct);
+        db.Reservations.Include(r => r.Room).ThenInclude(x => x!.RoomType).Include(r => r.Client)
+            .FirstOrDefaultAsync(r => r.Id == id, ct);
+
+    public Task<List<Reservation>> ListByClientAsync(int clientId, CancellationToken ct = default) =>
+        db.Reservations.Include(r => r.Room).ThenInclude(x => x!.RoomType)
+            .Where(r => r.ClientId == clientId).OrderByDescending(r => r.CreatedAtUtc).ToListAsync(ct);
 
     public Task<List<int>> GetBusyRoomIdsAsync(DateOnly checkIn, DateOnly checkOut, CancellationToken ct = default) =>
         db.Reservations

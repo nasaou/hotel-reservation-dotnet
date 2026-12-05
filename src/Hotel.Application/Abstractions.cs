@@ -17,6 +17,7 @@ public interface IReservationRepository
     Task AddAsync(Reservation reservation, CancellationToken ct = default);
     Task<Reservation?> GetByIdAsync(int id, CancellationToken ct = default);
     Task<List<int>> GetBusyRoomIdsAsync(DateOnly checkIn, DateOnly checkOut, CancellationToken ct = default);
+    Task<List<Reservation>> ListByClientAsync(int clientId, CancellationToken ct = default);
 }
 
 public interface IClientRepository
