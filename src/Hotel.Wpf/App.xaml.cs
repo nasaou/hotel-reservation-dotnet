@@ -36,10 +36,13 @@ public partial class App : System.Windows.Application
             DbSeeder.EnsureCreatedAndSeed(scope.ServiceProvider.GetRequiredService<HotelDbContext>(),
                                           scope.ServiceProvider.GetRequiredService<IPasswordHasher>());
 
+        // The login dialog would otherwise become MainWindow and closing it would end the app.
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
         var login = new LoginWindow { DataContext = Services.GetRequiredService<LoginViewModel>() };
         if (login.ShowDialog() != true) { Shutdown(); return; }
         var main = new MainWindow(Services);
         MainWindow = main;
         main.Show();
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
     }
 }
