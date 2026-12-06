@@ -24,6 +24,8 @@ public partial class MainWindow : Window
         DataContext = this;
         InitializeComponent();
         Staff.GetPassword = () => NewPwd.Password;
+        NewPwd.PasswordChanged += (_, _) => PwdHint.Visibility =
+            string.IsNullOrEmpty(NewPwd.Password) ? Visibility.Visible : Visibility.Collapsed;
         Loaded += async (_, _) => await Refresh(0);
         Tabs.SelectionChanged += async (s, e) => { if (e.OriginalSource == Tabs) await Refresh(Tabs.SelectedIndex); };
     }

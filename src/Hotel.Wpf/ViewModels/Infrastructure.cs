@@ -43,8 +43,8 @@ public interface IDialogs
 
 public class Dialogs : IDialogs
 {
-    public void Info(string m) => MessageBox.Show(m, "Hotel", MessageBoxButton.OK, MessageBoxImage.Information);
-    public void Error(string m) => MessageBox.Show(m, "Hotel", MessageBoxButton.OK, MessageBoxImage.Warning);
+    public void Info(string m) => Views.AppDialog.Show(m, "Hotel");
+    public void Error(string m) => Views.AppDialog.Show(m, "Hotel");
     public string? SaveFile(string filter, string name) { var d = new Microsoft.Win32.SaveFileDialog { Filter = filter, FileName = name }; return d.ShowDialog() == true ? d.FileName : null; }
     public string? OpenFile(string filter) { var d = new Microsoft.Win32.OpenFileDialog { Filter = filter }; return d.ShowDialog() == true ? d.FileName : null; }
 }
