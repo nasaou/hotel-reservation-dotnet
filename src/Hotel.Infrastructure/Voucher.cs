@@ -7,7 +7,8 @@ using QuestPDF.Infrastructure;
 
 namespace Hotel.Infrastructure;
 
-public class QrCoderGenerator : IQrCodeGenerator
+/// QR encoding, used only by the voucher generator in this project.
+public class QrCoderGenerator
 {
     public byte[] GeneratePng(string content)
     {
@@ -18,7 +19,7 @@ public class QrCoderGenerator : IQrCodeGenerator
 }
 
 /// Booking voucher as a PDF with the reservation code encoded in a QR code.
-public class QuestPdfVoucherGenerator(IQrCodeGenerator qr) : IVoucherGenerator
+public class QuestPdfVoucherGenerator(QrCoderGenerator qr) : IVoucherGenerator
 {
     static QuestPdfVoucherGenerator() => QuestPDF.Settings.License = LicenseType.Community;
 

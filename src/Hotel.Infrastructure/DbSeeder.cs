@@ -4,7 +4,7 @@ using Hotel.Domain;
 namespace Hotel.Infrastructure;
 
 /// Creates the SQLite file and demo rooms on first run.
-public static class DbSeeder
+internal static class DbSeeder
 {
     public static void EnsureCreatedAndSeed(HotelDbContext db, IPasswordHasher hasher)
     {

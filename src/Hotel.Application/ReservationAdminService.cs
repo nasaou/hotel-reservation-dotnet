@@ -4,11 +4,11 @@ using Hotel.Domain;
 namespace Hotel.Application;
 
 /// Back-office reservation tracking and payments.
-public class ReservationAdminService(IReservationQueries queries, IReservationRepository reservations,
-    IPaymentRepository payments, IUnitOfWork uow, IClock clock)
+public class ReservationAdminService(IReservationRepository reservations, IPaymentRepository payments,
+    IUnitOfWork uow, IClock clock)
 {
     public Task<PagedResult<Reservation>> SearchAsync(ReservationFilter filter, int page = 1, int pageSize = 20,
-        CancellationToken ct = default) => queries.SearchAsync(filter, page, Math.Clamp(pageSize, 1, 200), ct);
+        CancellationToken ct = default) => reservations.SearchAsync(filter, page, Math.Clamp(pageSize, 1, 200), ct);
 
     public static decimal Paid(Reservation r) => r.Payments.Sum(p => p.Amount);
     public static decimal Balance(Reservation r) => r.TotalPrice - Paid(r);

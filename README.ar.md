@@ -77,7 +77,7 @@
 4. افتح http://localhost:5077 في المتصفح لرؤية الموقع. تفتح نافذة WPF تلقائيا (ويندوز فقط؛ على لينكس أو ماك يعمل الموقع والاختبارات فقط).
 
 ```
-dotnet test                                  # 32 tests should pass
+dotnet test                                  # 34 tests should pass
 dotnet run --project src/Hotel.Web           # front office: http://localhost:5077
 dotnet run --project src/Hotel.Wpf           # back office window (Windows only)
 ```
