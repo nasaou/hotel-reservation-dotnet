@@ -4,10 +4,10 @@ using Hotel.Domain;
 namespace Hotel.Application;
 
 /// Back-office CRUD for customers. A client who has reservations cannot be deleted (history must stay).
-public class ClientAdminService(IClientRepository clients, IClientQueries queries, IPasswordHasher hasher, IUnitOfWork uow)
+public class ClientAdminService(IClientRepository clients, IPasswordHasher hasher, IUnitOfWork uow)
 {
     public Task<PagedResult<Client>> SearchAsync(string? text, int page = 1, int pageSize = 20, CancellationToken ct = default)
-        => queries.SearchAsync(text, page, pageSize, ct);
+        => clients.SearchAsync(text, page, pageSize, ct);
 
     public async Task<Client> CreateAsync(string email, string fullName, string phone, CancellationToken ct = default)
     {
@@ -30,7 +30,7 @@ public class ClientAdminService(IClientRepository clients, IClientQueries querie
     public async Task DeleteAsync(int id, CancellationToken ct = default)
     {
         var c = await clients.GetByIdAsync(id, ct) ?? throw new ArgumentException("Unknown client.");
-        if (await queries.HasReservationsAsync(id, ct)) throw new InvalidOperationException("This client has reservations and cannot be deleted.");
+        if (await clients.HasReservationsAsync(id, ct)) throw new InvalidOperationException("This client has reservations and cannot be deleted.");
         clients.Remove(c); await uow.SaveChangesAsync(ct);
     }
 }

@@ -21,10 +21,16 @@ public static class DependencyInjection
             else
                 o.UseSqlite($"Data Source={sqlitePath}");
         });
+
+        // One adapter per aggregate. Each one implements the whole port for its table.
         s.AddScoped<IRoomRepository, RoomRepository>();
         s.AddScoped<IReservationRepository, ReservationRepository>();
         s.AddScoped<IClientRepository, ClientRepository>();
+        s.AddScoped<IUserRepository, UserRepository>();
+        s.AddScoped<IRoomTypeRepository, RoomTypeRepository>();
+        s.AddScoped<IPaymentRepository, PaymentRepository>();
         s.AddScoped<IUnitOfWork, EfUnitOfWork>();
+
         s.AddSingleton<IClock, SystemClock>();
         s.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         s.AddSingleton<IEmailSender>(_ =>
@@ -44,15 +50,11 @@ public static class DependencyInjection
                     : file,
             };
         });
-        s.AddSingleton<IQrCodeGenerator, QrCoderGenerator>();
+        s.AddSingleton<QrCoderGenerator>();
         s.AddSingleton<IVoucherGenerator, QuestPdfVoucherGenerator>();
-        s.AddScoped<IUserRepository, UserRepository>();
-        s.AddScoped<IClientQueries, ClientQueries>();
-        s.AddScoped<IRoomTypeRepository, RoomTypeRepository>();
-        s.AddScoped<IRoomCatalog, RoomCatalog>();
-        s.AddScoped<IReservationQueries, ReservationQueries>();
-        s.AddScoped<IPaymentRepository, PaymentRepository>();
         s.AddSingleton<IReservationExcelExporter, ClosedXmlReservationExporter>();
+        s.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
+
         s.AddScoped<StaffService>();
         s.AddScoped<ClientAdminService>();
         s.AddScoped<CatalogService>();

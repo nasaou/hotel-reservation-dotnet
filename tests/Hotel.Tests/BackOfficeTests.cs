@@ -24,12 +24,12 @@ public class BackOfficeTests : IDisposable
         _db = new HotelDbContext(new DbContextOptionsBuilder<HotelDbContext>().UseSqlite(_conn).Options);
         _db.Database.EnsureCreated();
         var uow = new EfUnitOfWork(_db);
-        var queries = new ReservationQueries(_db);
+        var reservations = new ReservationRepository(_db);
         _staff = new StaffService(new UserRepository(_db), new Pbkdf2PasswordHasher(), uow);
-        _catalog = new CatalogService(new RoomTypeRepository(_db), new RoomCatalog(_db), uow);
-        _admin = new ReservationAdminService(queries, new ReservationRepository(_db), new PaymentRepository(_db), uow, _clock);
-        _dash = new DashboardService(new RoomCatalog(_db), queries, new PaymentRepository(_db), _clock);
-        _data = new DataExchangeService(queries, new ClosedXmlReservationExporter(), _catalog);
+        _catalog = new CatalogService(new RoomTypeRepository(_db), new RoomRepository(_db), uow);
+        _admin = new ReservationAdminService(reservations, new PaymentRepository(_db), uow, _clock);
+        _dash = new DashboardService(new RoomRepository(_db), reservations, new PaymentRepository(_db), _clock);
+        _data = new DataExchangeService(reservations, new ClosedXmlReservationExporter(), _catalog);
     }
 
     private async Task<Reservation> Seed(string code, int inDays, int outDays, string client = "Ann", ReservationStatus st = ReservationStatus.Pending)
@@ -121,6 +121,34 @@ public class BackOfficeTests : IDisposable
         Assert.Contains(alerts, a => a.Level == "danger" && a.Message.Contains("OLD"));
     }
 
+    [Fact] public async Task Overlap_queries_agree_with_the_domain_rule()
+    {
+        var room = new Room { Number = "901", RoomType = new RoomType { Name = "Overlap", PricePerNight = 10m, Capacity = 1 } };
+        _db.Reservations.Add(new Reservation
+        {
+            Code = "OV1", Room = room, Client = new Client { Email = "ov@x.io", FullName = "Ov" },
+            CheckIn = D(2), CheckOut = D(5), TotalPrice = 30m, Status = ReservationStatus.Confirmed
+        });
+        await _db.SaveChangesAsync();
+        var repo = new ReservationRepository(_db);
+
+        // Every window is checked against the domain rule, so the SQL predicate and StayRules.Overlaps
+        // cannot drift apart without a test failing.
+        var windows = new[] { (1, 2), (1, 3), (2, 3), (2, 5), (3, 4), (5, 6), (4, 7), (0, 9) };
+        foreach (var (a, b) in windows)
+        {
+            var expected = StayRules.Overlaps(D(a), D(b), D(2), D(5));
+            Assert.Equal(expected, (await repo.GetBusyRoomIdsAsync(D(a), D(b))).Contains(room.Id));
+            Assert.Equal(expected, (await repo.ListActiveOverlappingAsync(D(a), D(b))).Any(r => r.Code == "OV1"));
+        }
+
+        // A cancelled stay never blocks a room, in either query.
+        await _db.Reservations.Where(r => r.Code == "OV1")
+            .ExecuteUpdateAsync(u => u.SetProperty(r => r.Status, ReservationStatus.Cancelled));
+        Assert.Empty(await repo.GetBusyRoomIdsAsync(D(2), D(5)));
+        Assert.Empty(await repo.ListActiveOverlappingAsync(D(2), D(5)));
+    }
+
     [Fact] public async Task Csv_export_escapes_and_blocks_formula_injection()
     {
         await Seed("R1", 1, 2, "=EVIL(1)");
@@ -158,7 +186,7 @@ public class ClientAdminTests : IDisposable
         _conn.Open();
         _db = new HotelDbContext(new DbContextOptionsBuilder<HotelDbContext>().UseSqlite(_conn).Options);
         _db.Database.EnsureCreated();
-        _svc = new ClientAdminService(new ClientRepository(_db), new ClientQueries(_db), new Pbkdf2PasswordHasher(), new EfUnitOfWork(_db));
+        _svc = new ClientAdminService(new ClientRepository(_db), new Pbkdf2PasswordHasher(), new EfUnitOfWork(_db));
     }
     [Fact] public async Task Create_update_search_delete()
     {

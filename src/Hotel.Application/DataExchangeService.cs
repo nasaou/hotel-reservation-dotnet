@@ -8,11 +8,11 @@ namespace Hotel.Application;
 public record ImportResult(int Added, int Skipped, IReadOnlyList<string> Errors);
 
 /// CSV export/import (plain code, no library) and Excel export (through a port).
-public class DataExchangeService(IReservationQueries queries, IReservationExcelExporter excel, CatalogService catalog)
+public class DataExchangeService(IReservationRepository reservations, IReservationExcelExporter excel, CatalogService catalog)
 {
     public async Task<string> ExportReservationsCsvAsync(ReservationFilter? filter = null, CancellationToken ct = default)
     {
-        var rows = await queries.ListAsync(filter ?? new ReservationFilter(), ct);
+        var rows = await reservations.ListAsync(filter ?? new ReservationFilter(), ct);
         var sb = new StringBuilder("Code,Client,Email,Room,CheckIn,CheckOut,Nights,Total,Paid,Status\n");
         foreach (var r in rows)
             sb.AppendLine(string.Join(",", Csv(r.Code), Csv(r.Client?.FullName), Csv(r.Client?.Email),
@@ -23,7 +23,7 @@ public class DataExchangeService(IReservationQueries queries, IReservationExcelE
     }
 
     public async Task<byte[]> ExportReservationsExcelAsync(ReservationFilter? filter = null, CancellationToken ct = default)
-        => excel.Export(await queries.ListAsync(filter ?? new ReservationFilter(), ct));
+        => excel.Export(await reservations.ListAsync(filter ?? new ReservationFilter(), ct));
 
     /// CSV columns: name,description,price,capacity. Bad lines are reported, good lines are still imported.
     public async Task<ImportResult> ImportRoomTypesCsvAsync(string csv, CancellationToken ct = default)

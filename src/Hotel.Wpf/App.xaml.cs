@@ -32,9 +32,8 @@ public partial class App : System.Windows.Application
         sc.AddTransient<ClientsViewModel>();
         Services = sc.BuildServiceProvider();
 
-        using (var scope = Services.CreateScope())
-            DbSeeder.EnsureCreatedAndSeed(scope.ServiceProvider.GetRequiredService<HotelDbContext>(),
-                                          scope.ServiceProvider.GetRequiredService<IPasswordHasher>());
+        // Schema and demo data through the port: this project never names a DbContext.
+        Services.GetRequiredService<IDatabaseInitializer>().Initialize();
 
         // The login dialog would otherwise become MainWindow and closing it would end the app.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;

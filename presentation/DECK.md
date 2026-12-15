@@ -8,8 +8,9 @@ This file has two jobs, and you should read all of it before writing any code.
 2. **Tell you how to build the presentation from it.** Sections 12 to 17 are the deck spec: build rules,
    the design system, and thirteen slides with exact copy, layout, motion and a speaker note.
 
-Everything factual below was read from the repository at commit `c6203a6` (branch `master`), not
-recalled. Where a slide would overstate what the code does, section 16 says so; respect it.
+Everything factual below was read from the repository, not recalled: the review in section 10 is of
+`master` at `c6203a6`, and the numbers in section 4 are counted after the cleanup described in the same
+section. Where a slide would overstate what the code does, section 16 says so; respect it.
 
 ---
 
@@ -62,21 +63,21 @@ useful fact in this file, and slide 4 is built on it.
 | Measure | Value |
 |---|---|
 | Projects in the solution | 6 (Domain, Application, Infrastructure, Web, Wpf, Tests) |
-| C# files / lines | 42 files, about 2,200 lines |
+| C# files / lines | 62 files, about 2,370 lines |
 | XAML files / lines | 4 files, 695 lines |
 | Razor files / lines | 10 files, 141 lines (7 pages plus the layout and imports) |
 | Domain | 2 files, 83 lines: 6 entities, 3 enums, 1 rules class |
-| Application | 12 files, 537 lines: 8 services, 16 interfaces, small records for paging and filters |
-| Infrastructure | 10 files, 495 lines: 18 adapter classes, 1 `DbContext`, 1 DI entry point |
+| Application | 22 files, 569 lines: 8 services, 13 ports (one file each), small records for paging and filters |
+| Infrastructure | 17 files, 581 lines: 6 aggregate adapters, 1 `DbContext`, 1 seeder, 1 DI entry point |
 | Web | 6 C# files, 165 lines, 4 controllers, 12 actions, 7 pages |
 | WPF | 11 C# files, 511 lines, 6 view models, 3 windows |
-| Ports (interfaces) in Application | 16 |
+| Ports (interfaces) in Application | 13: twelve ports plus `IDatabaseInitializer` |
 | Controller actions | 12 |
 | Database tables | 6 |
 | Seed data on first run | 1 admin, 3 room types (60 / 95 / 170 per night), 9 rooms |
 | Environment variables | 12 (see section 6) |
 | NuGet packages | 7, all in Infrastructure |
-| Automated tests | 33 (section 14: keep off the slides) |
+| Automated tests | 34 (section 16: keep off the slides) |
 
 ## 5. Data model
 
@@ -121,8 +122,8 @@ Hotel.Tests           -> Domain, Application, Infrastructure
 - **Domain** holds the entities and `StayRules` (overlap, nights, price). Nothing else. It knows no
   database, no screen, no framework.
 - **Application** holds the use cases as services, and declares the **ports** the use cases need
-  (`IEmailSender`, `IRoomRepository`, `IClock`, `IVoucherGenerator`, and eleven more). It never names
-  a concrete technology.
+  (`IEmailSender`, `IRoomRepository`, `IClock`, `IVoucherGenerator`, and nine more), one file per port,
+  grouped by aggregate. It never names a concrete technology.
 - **Infrastructure** implements the ports: EF Core repositories, the SQLite or PostgreSQL `DbContext`,
   PBKDF2 hashing, QuestPDF voucher, QRCoder QR, ClosedXML Excel, the three email senders, the seeder,
   and one extension method `AddHotel(...)` that wires everything.
@@ -134,7 +135,7 @@ The eight services in Application, one per business area: `BookingService`, `Cli
 `DataExchangeService`.
 
 **How wiring happens:** one call, `services.AddHotel(sqlitePath, emailLogPath)`, registers the
-`DbContext`, the 16 ports and the 8 services. Web calls it in `Program.cs`, WPF calls it in
+`DbContext`, one adapter per port and the 8 services. Web calls it in `Program.cs`, WPF calls it in
 `App.xaml.cs`. Configuration is entirely environment variables, so nothing is compiled in:
 
 | Variable | Effect |
@@ -220,71 +221,73 @@ rejections are shown in a dialog instead of crashing the window.
   writes to `app.log`; every email is also appended to `emails.log` even when a real provider sends it.
 - The seeded demo admin (`admin@hotel.local`) exists for the demo only and the code says so.
 
-## 10. What is structurally wrong (the review he asked for)
+## 10. What was structurally wrong, and what changed
 
-Worst first. This is a code review, not slide material: keep it out of the deck except where section 13
-lets you use a fixed version of the idea.
+He asked for the structure to be tidied, not just reported. This is the review, in the order it was
+worked in, least risk first, with the state of each item after the `structure/cleanup` branch.
 
-**1. The two screens compile against Infrastructure, not Application.**
-`Hotel.Web.csproj` and `Hotel.Wpf.csproj` each reference only `Hotel.Infrastructure`. `using Hotel.Application`
-compiles there by transitive reference, so the project graph says "screens depend on the database" while
-the code pretends otherwise. Worse, `Program.cs` (lines 15-17) and `App.xaml.cs` (35-37) resolve
-`HotelDbContext` and call the static `DbSeeder`, so the presentation layer already touches EF Core
-directly. Fix: reference Application and Domain from both, and move seeding behind an
-`IDatabaseInitializer` port declared in Application and implemented in Infrastructure.
+**FIXED 1. The two screens compiled against Infrastructure, not Application.**
+`Hotel.Web.csproj` and `Hotel.Wpf.csproj` referenced only `Hotel.Infrastructure`. `using Hotel.Application`
+compiled by transitive reference, so the project graph said "screens depend on the database" while the
+code pretended otherwise. `Program.cs` (15-17) and `App.xaml.cs` (35-37) even resolved `HotelDbContext`
+and called the static `DbSeeder`.
+Now: both projects reference Application and Domain directly, transitive project references are switched
+off in both csproj files, and schema creation plus demo data go through the `IDatabaseInitializer` port,
+so neither screen project names a `DbContext` or the seeder any more.
 
-**2. Six ports for three tables, in two naming families, in three arbitrary files.**
-`IRoomRepository` and `IRoomCatalog` both wrap `db.Rooms` and both `Include(RoomType)`
-(`Repositories.cs:7-20` vs `BackOfficeRepositories.cs:52-57`). Same for `IReservationRepository` vs
-`IReservationQueries`, and `IClientRepository` vs `IClientQueries`. `IUserRepository` has no query twin,
-so the pattern is not even consistent. Callers pick arbitrarily: `BookingService` takes
-`IReservationRepository`, every other service takes `IReservationQueries`. Sixteen interfaces sit across
-`Abstractions.cs`, `BackOfficePorts.cs` and `Ports2.cs`, grouped by when they were written rather than by
-aggregate. Fix: one port per aggregate (`IRooms`, `IReservations`, `IClients`, `IStaff`, `IPayments`,
-`IRoomTypes`), holding the read shapes that aggregate needs.
+**FIXED 2. Six ports for three tables, in two naming families, in three arbitrary files.**
+`IRoomRepository` and `IRoomCatalog` both wrapped `db.Rooms`; same for `IReservationRepository` vs
+`IReservationQueries` and `IClientRepository` vs `IClientQueries`. `IUserRepository` had no twin, so the
+pattern was not even consistent, and callers picked arbitrarily.
+Now: one port per aggregate (`IRoomRepository`, `IReservationRepository`, `IClientRepository`,
+`IUserRepository`, `IRoomTypeRepository`, `IPaymentRepository`), one adapter per table, one file per port
+under `Application/Abstractions`.
 
-**3. The overlap rule exists four times, and the tested copy is not the one that runs.**
-`StayRules.Overlaps` is called only from tests (`BookingServiceTests.cs:42-43`). At runtime the rule is
-raw SQL in `Repositories.cs:35-38`, again in `BackOfficeRepositories.cs:95-97`, and a third variant with
-a different status filter in `DashboardService.cs:20-21`. Change the domain rule and nothing happens.
+**FIXED 3. The overlap rule existed four times, and the tested copy never ran.**
+`StayRules.Overlaps` was called only from tests. At runtime the rule was raw SQL in two repositories and
+a third variant in the dashboard.
+Now: the predicate is written once, in `ReservationRepository.Overlapping()`, and both availability
+queries call it. A test walks a matrix of windows and asserts that predicate and `StayRules.Overlaps`
+agree, so they cannot drift apart again. EF cannot translate the domain method into SQL, so the test is
+what holds the two together.
 
-**4. Money math sits on a service, not the entity, and depends on what the query happened to load.**
-`ReservationAdminService.Paid` and `Balance` are static (`ReservationAdminService.cs:13-14`) and read
-`r.Payments`. They are called from `DashboardService.cs:38`, `DataExchangeService.cs:21`, the Excel
-exporter in Infrastructure (`ExcelExporter.cs:23`) and the WPF view model. Any query that forgets
-`Include(Payments)` silently reports 0 paid and a full balance, with no error. Fix: a paid total on the
-reservation, projected by the query.
+**FIXED 4. "Last admin" was counted with a paged search.**
+`StaffService` called `users.SearchAsync(null, 1, 1000)` and counted the page: silently wrong past a
+thousand users, and it loaded every user to count them.
+Now: `IUserRepository.CountAdminsAsync`, counted in SQL.
 
-**5. Check-then-book is not atomic, and the notification lives inside the booking use case.**
-`BookAsync` checks availability then saves (`BookingService.cs:42-54`): two concurrent bookings of the
-same room can both pass. Line 65 sends the email in the same method, after the commit, so if that adapter
-throws, `BookingController.cs:22-27` tells the guest the booking failed while the reservation is already
-saved, and their retry duplicates it.
+**FIXED 5. A port whose only consumer lived in Infrastructure.**
+`IQrCodeGenerator` had one implementation and was used only by `QuestPdfVoucherGenerator`, also in
+Infrastructure: an Application port nobody in Application called.
+Now: `QrCoderGenerator` is a plain class in Infrastructure, next to its only consumer.
 
-**6. "Last admin" is counted with a paged search.**
-`StaffService.cs:38` calls `users.SearchAsync(null, 1, 1000)` and counts the page: silently wrong past a
-thousand users, and it loads every user to count them. Needs a `CountAdminsAsync` on the port.
+**OPEN 6. Money math sits on a service, not the entity, and depends on what the query happened to load.**
+`ReservationAdminService.Paid` and `Balance` are static and read `r.Payments`. They are called from the
+dashboard, the CSV export, the Excel exporter in Infrastructure and the WPF view model. Any query that
+forgets `Include(Payments)` silently reports 0 paid and a full balance, with no error.
+Next pass: a paid total on the reservation, projected by the query.
 
-**7. Ports that buy nothing, or sit in the wrong layer.**
-`IQrCodeGenerator` (`Ports2.cs:5`) has one implementation and its only consumer is
-`QuestPdfVoucherGenerator`, also in Infrastructure, so it is an Application port nobody in Application
-calls. `IReservationExcelExporter` is one method, one implementation, one caller. `IUnitOfWork` is one
-method wrapping `SaveChanges`, which forces every use case to remember the call and to mutate tracked
-entities (`ReservationAdminService.cs:42`): that is EF change tracking wearing a domain hat.
+**OPEN 7. Check-then-book is not atomic, and the notification lives inside the booking use case.**
+`BookAsync` checks availability then saves: two concurrent bookings of the same room can both pass. It
+also sends the email in the same method, after the commit, so if that adapter throws, the controller tells
+the guest the booking failed while the reservation is already saved, and their retry duplicates it.
+Next pass: a transaction around check-and-book, and the notification moved behind an outbox.
 
-**8. The WPF layer is a service locator, not MVVM wiring.**
-Every command does `sp.GetRequiredService<X>()` inside `IScopeRunner` (`CatalogViewModel.cs:36,43,49,55`,
-`ReservationsViewModel.cs:71`), so a view model's real dependencies are invisible and it cannot be tested
-without the whole container. `App.Services` is a static container (`App.xaml.cs:13`).
+**OPEN 8. The WPF layer is a service locator, not MVVM wiring.**
+Every command does `sp.GetRequiredService<X>()` inside `IScopeRunner`, so a view model's real
+dependencies are invisible and it cannot be tested without the whole container. `App.Services` is a
+static container.
+Next pass: inject the service into the view model and let the runner own the scope.
 
-Smaller, one line each:
+Smaller, still open, one line each:
 
+- `IUnitOfWork` is one method wrapping `SaveChanges`, so every use case must remember the call and mutate
+  tracked entities. `IReservationExcelExporter` is one method, one implementation, one caller.
 - SQLite's limits leaked into the application's contract: price sorting is not offered and payments are
-  filtered in memory "because SQLite" (`BackOfficeRepositories.cs:62-64`, `:81`).
-- Email and password validation is copy-pasted in three services (`ClientAccountService.cs:20-22`,
-  `ClientAdminService.cs:15-17`, `StaffService.cs:13-14`), and `ClientAdminService.cs:18` mentions a
+  filtered in memory "because SQLite".
+- Email and password validation is copy-pasted in three services, and `ClientAdminService` mentions a
   "forgot password" flow that does not exist.
-- `RoomsController.cs:10` uses `DateTime.Today` while everything else goes through `IClock`.
+- `RoomsController` uses `DateTime.Today` while everything else goes through `IClock`.
 - Resend's own `EmailAttachment` type collides with the application DTO, so `Resend.cs` is full of
   fully-qualified names.
 - Result records are scattered: `PagedResult` in `Paging.cs`, `DashboardStats` and `Alert` inside
@@ -301,6 +304,8 @@ Say this plainly in the viva, because it is true and it is the hard part:
 - One wiring point (`AddHotel`) and environment-only configuration. The database and the email channel
   really do swap without touching a service, a controller or a view.
 - Two programs, one core, no duplicated rule: the website and the desktop app call the same eight services.
+- After the cleanup: one adapter per table, one port per aggregate, one overlap predicate, and screens
+  that cannot reach the database even by accident, because the reference is not in their csproj graph.
 
 ---
 
@@ -560,11 +565,11 @@ PNG, under 300 KB each, embedded as base64 data URIs so the HTML stays one file.
 **True and safe:** .NET 10 / EF Core 10 / ASP.NET Core MVC with cookie authentication / WPF with MVVM /
 SQLite by default, PostgreSQL by environment variable / QuestPDF for the voucher / QRCoder for the QR /
 ClosedXML for Excel / PBKDF2 password hashing / CSV export that neutralises spreadsheet formulas / a core
-library with no package references at all / 16 small interfaces / 8 services / 6 projects / 12 controller
-actions / 7 website pages / 5 back-office tabs.
+library with no package references at all / 13 small ports / one adapter per table / 8 services / 6 projects /
+12 controller actions / 7 website pages / 5 back-office tabs.
 
 **Keep off the slides:** automated tests, test counts, coverage, lines of code, "AI-generated", awards,
-benchmarks, or any number you cannot point at on screen. The code has 33 tests and they are real, but he
+benchmarks, or any number you cannot point at on screen. The code has 34 tests and they are real, but he
 does not want the presentation to argue from tests.
 
 **Do not overstate:** the database swap needed no changes in services, controllers or views (not "no code

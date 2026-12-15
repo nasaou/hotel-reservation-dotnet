@@ -4,7 +4,7 @@ using Hotel.Domain;
 namespace Hotel.Application;
 
 /// Room types (prices, images) and rooms (availability switch).
-public class CatalogService(IRoomTypeRepository types, IRoomCatalog rooms, IUnitOfWork uow)
+public class CatalogService(IRoomTypeRepository types, IRoomRepository rooms, IUnitOfWork uow)
 {
     public Task<List<RoomType>> ListTypesAsync(CancellationToken ct = default) => types.ListAsync(ct);
     public Task<List<Room>> ListRoomsAsync(CancellationToken ct = default) => rooms.ListAllAsync(ct);

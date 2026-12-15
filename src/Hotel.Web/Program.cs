@@ -1,3 +1,4 @@
+using Hotel.Application.Abstractions;
 using Hotel.Infrastructure;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -12,9 +13,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(o => { o.LoginPath = "/Account/Login"; o.ExpireTimeSpan = TimeSpan.FromHours(8); });
 
 var app = builder.Build();
-using (var scope = app.Services.CreateScope())
-    DbSeeder.EnsureCreatedAndSeed(scope.ServiceProvider.GetRequiredService<HotelDbContext>(),
-        scope.ServiceProvider.GetRequiredService<Hotel.Application.Abstractions.IPasswordHasher>());
+// Schema and demo data through the port: this project never names a DbContext.
+app.Services.GetRequiredService<IDatabaseInitializer>().Initialize();
 
 if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/Home/Error");
 app.UseStaticFiles();

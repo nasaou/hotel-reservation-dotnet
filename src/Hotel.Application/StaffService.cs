@@ -35,8 +35,7 @@ public class StaffService(IUserRepository users, IPasswordHasher hasher, IUnitOf
         var u = await users.GetByIdAsync(id, ct) ?? throw new ArgumentException("Unknown employee.");
         if (u.Role == UserRole.Admin)
         {
-            var admins = (await users.SearchAsync(null, 1, 1000, ct)).Items.Count(x => x.Role == UserRole.Admin);
-            if (admins <= 1) throw new InvalidOperationException("Cannot delete the last administrator.");
+            if (await users.CountAdminsAsync(ct) <= 1) throw new InvalidOperationException("Cannot delete the last administrator.");
         }
         users.Remove(u);
         await uow.SaveChangesAsync(ct);
