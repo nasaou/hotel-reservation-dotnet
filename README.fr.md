@@ -65,7 +65,7 @@ Une réservation avance seulement : Pending, Confirmed, CheckedIn, CheckedOut. E
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tests-dark.svg"><img alt="Nombre de tests par étape : 9, 11, 22, 24, 26, 32" src="docs/images/tests.svg" width="100%"></picture></p>
 
-32 tests automatiques passent. Ils couvrent le chevauchement, la réservation, le bon et le QR (le QR se décode en code de réservation), l'accès réservé au propriétaire, le personnel, le catalogue, les paiements, les statuts, recherche/tri/pagination, les alertes, les exports CSV et Excel, l'import CSV et l'échec SMTP. Sécurité de base : mots de passe hachés et salés (PBKDF2), jetons anti-falsification, bons réservés au propriétaire, et export CSV qui neutralise les formules de tableur.
+34 tests automatiques passent. Ils couvrent le chevauchement, la réservation, le bon et le QR (le QR se décode en code de réservation), l'accès réservé au propriétaire, le personnel, le catalogue, les paiements, les statuts, recherche/tri/pagination, les alertes, les exports CSV et Excel, l'import CSV et l'échec SMTP. Sécurité de base : mots de passe hachés et salés (PBKDF2), jetons anti-falsification, bons réservés au propriétaire, et export CSV qui neutralise les formules de tableur.
 
 ## Comment lancer (étapes simples)
 
@@ -75,7 +75,7 @@ Une réservation avance seulement : Pending, Confirmed, CheckedIn, CheckedOut. E
 4. Ouvrir http://localhost:5077 dans un navigateur pour le site. La fenêtre WPF s'ouvre toute seule (Windows seulement ; sous Linux ou macOS seuls les tests et le site tournent).
 
 ```
-dotnet test                                  # 32 tests should pass
+dotnet test                                  # 34 tests should pass
 dotnet run --project src/Hotel.Web           # front office: http://localhost:5077
 dotnet run --project src/Hotel.Wpf           # back office window (Windows only)
 ```

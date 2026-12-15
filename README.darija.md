@@ -77,7 +77,7 @@
 4. حل http://localhost:5077 فالمتصفح باش تشوف الموقع. نافذة WPF كتحل بوحدها (ويندوز غير؛ فلينكس ولا ماك كيخدمو غير الموقع والاختبارات).
 
 ```
-dotnet test                                  # 32 tests should pass
+dotnet test                                  # 34 tests should pass
 dotnet run --project src/Hotel.Web           # front office: http://localhost:5077
 dotnet run --project src/Hotel.Wpf           # back office window (Windows only)
 ```
