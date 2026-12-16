@@ -1,16 +1,35 @@
-# Local demo stack: PostgreSQL + Mailpit (fake SMTP with a web inbox).
-#   docker compose up -d
-# Postgres: localhost:5432 (user hotel / password hotel / database hotel)
+# Local demo stack: the website + PostgreSQL + Mailpit (fake SMTP with a web inbox).
+#   docker compose up -d --build        then open http://localhost:5077
+# Postgres: localhost:5433 (user hotel / password hotel / database hotel)
 # Mailpit SMTP: localhost:1025   Mailpit web inbox: http://localhost:8025
 services:
+  web:
+    build: .
+    ports:
+      - "5077:8080"
+    environment:
+      HOTEL_DB_PROVIDER: postgres
+      HOTEL_DB_CONNECTION: Host=postgres;Port=5432;Database=hotel;Username=hotel;Password=hotel
+      HOTEL_EMAIL_PROVIDER: smtp          # booking emails land in Mailpit, not the network
+      HOTEL_SMTP_HOST: mailpit
+      HOTEL_SMTP_PORT: "1025"
+      HOTEL_SMTP_SSL: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   postgres:
     image: postgres:16
     environment:
       POSTGRES_USER: hotel
       POSTGRES_PASSWORD: hotel
       POSTGRES_DB: hotel
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hotel"]
+      interval: 3s
+      retries: 20
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
