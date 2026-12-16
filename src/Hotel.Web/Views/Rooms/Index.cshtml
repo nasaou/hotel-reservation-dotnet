@@ -1,30 +1,44 @@
 @model List<Hotel.Domain.Models.Inventory.Room>
 @{ ViewData["Title"] = "Available rooms"; DateOnly inD = ViewBag.CheckIn, outD = ViewBag.CheckOut; int guests = ViewBag.Guests; int nights = outD.DayNumber - inD.DayNumber; }
-<h2 class="mt-4 mb-1">Available rooms</h2>
-<div class="summary">
-  <span class="chip"><b>@inD.ToString("ddd d MMM")</b> to <b>@outD.ToString("ddd d MMM yyyy")</b></span>
-  <span class="chip"><b>@nights</b> night@(nights == 1 ? "" : "s")</span>
-  <span class="chip"><b>@guests</b> guest@(guests == 1 ? "" : "s")</span>
-  <a class="chip text-decoration-none" asp-controller="Home" asp-action="Index">Change dates</a>
-</div>
+<h2 class="mb-3">Available rooms</h2>
+<p class="mb-4">
+  <span class="badge text-bg-secondary fs-6 fw-normal">@inD.ToString("ddd d MMM") to @outD.ToString("ddd d MMM yyyy")</span>
+  <span class="badge text-bg-secondary fs-6 fw-normal">@nights night@(nights == 1 ? "" : "s")</span>
+  <span class="badge text-bg-secondary fs-6 fw-normal">@guests guest@(guests == 1 ? "" : "s")</span>
+  <a class="ms-2" asp-controller="Home" asp-action="Index">Change dates</a>
+</p>
 @if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-@if (!Model.Any() && ViewBag.Error == null) { <div class="panel empty"><h4>No rooms for these dates</h4><p class="mb-3">Try other dates or fewer guests.</p><a class="btn btn-primary" asp-controller="Home" asp-action="Index">Change search</a></div> }
+@if (!Model.Any() && ViewBag.Error == null)
+{
+  <div class="alert alert-info">
+    <h4 class="alert-heading">No rooms for these dates</h4>
+    <p>Try other dates or fewer guests.</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Change search</a>
+  </div>
+}
 <div class="row g-4">
 @foreach (var r in Model)
 {
-  <div class="col-md-6"><div class="room-card">
-    <div class="room-top"><span class="type">@r.RoomType!.Name</span><span class="room-no">Room @r.Number</span></div>
-    <div class="room-body">
-      <p>@r.RoomType.Description</p>
-      <p class="small mb-2">Sleeps up to @r.RoomType.Capacity</p>
-      <div class="price"><span class="amount">@r.RoomType.PricePerNight.ToString("0.00")</span><span class="per">per night</span></div>
-      <div class="total">@((r.RoomType.PricePerNight * nights).ToString("0.00")) total for @nights night@(nights == 1 ? "" : "s")</div>
-      <form method="post" asp-controller="Booking" asp-action="Create">
-        <input type="hidden" name="roomId" value="@r.Id"><input type="hidden" name="checkIn" value="@inD.ToString("yyyy-MM-dd")"><input type="hidden" name="checkOut" value="@outD.ToString("yyyy-MM-dd")">
-        <button class="btn btn-success w-100">Book this room</button>
-      </form>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>@r.RoomType!.Name</strong>
+        <span class="badge text-bg-primary">Room @r.Number</span>
+      </div>
+      <div class="card-body">
+        <p class="card-text">@r.RoomType.Description</p>
+        <p class="card-text text-body-secondary">Sleeps up to @r.RoomType.Capacity</p>
+        <p class="mb-0"><span class="fs-3 fw-bold">@r.RoomType.PricePerNight.ToString("0.00")</span> <span class="text-body-secondary">per night</span></p>
+        <p class="text-body-secondary">@((r.RoomType.PricePerNight * nights).ToString("0.00")) total for @nights night@(nights == 1 ? "" : "s")</p>
+      </div>
+      <div class="card-footer">
+        <form method="post" asp-controller="Booking" asp-action="Create">
+          <input type="hidden" name="roomId" value="@r.Id"><input type="hidden" name="checkIn" value="@inD.ToString("yyyy-MM-dd")"><input type="hidden" name="checkOut" value="@outD.ToString("yyyy-MM-dd")">
+          <button class="btn btn-success w-100">Book this room</button>
+        </form>
+      </div>
     </div>
-  </div></div>
+  </div>
 }
 </div>

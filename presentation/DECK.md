@@ -1,4 +1,4 @@
-# Hotel Atlas — project dossier and deck brief
+# Hotel ISGI Azli — project dossier and deck brief
 
 This file has two jobs, and you should read all of it before writing any code.
 
@@ -201,7 +201,7 @@ rejections are shown in a dialog instead of crashing the window.
    window and refuses if the room is gone, then prices the stay with `StayRules.Price`.
 4. It creates the reservation with a `HB-` code, status Confirmed, and saves once (`SaveChanges`). The
    commit is atomic: a half-written reservation cannot exist.
-5. After the commit it builds the confirmation email and a PDF voucher whose QR encodes `HOTEL-ATLAS|<code>`,
+5. After the commit it builds the confirmation email and a PDF voucher whose QR encodes `HOTEL-ISGI-AZLI|<code>`,
    then hands both to `IEmailSender`. The SMTP and Resend adapters log a failure instead of failing the
    booking.
 6. The guest lands on the confirmation page. The voucher endpoint re-checks that the reservation belongs
@@ -313,7 +313,7 @@ Say this plainly in the viva, because it is true and it is the hard part:
 
 ## 12. Build rules
 
-- One file: `Hotel_Atlas_Deck.html`. No build step, no bundler, no npm.
+- One file: `Hotel_ISGI_Azli_Deck.html`. No build step, no bundler, no npm.
 - Inline all CSS in a `<style>` block. No CDN links, no Google Fonts, no external images: it must open
   from a USB stick with no internet.
 - 16:9 stage, fixed 1280x720 design size, scaled to fit the window with `transform: scale()` so text
@@ -368,7 +368,7 @@ out loud (30-45 seconds, never printed on the slide).
 ### Slide 1 — Title
 
 - Kicker: `MINI-PROJET DOTNET 2026/27`
-- Headline: **Hotel Atlas**
+- Headline: **Hotel ISGI Azli**
 - Sub: `Clean architecture, proven by a working hotel.`
 - Three lines under it, each with a teal tick: `Two apps, one core` / `Every adapter swaps` / `Change is cheap`
 - Footer: `[TEAM MEMBERS] · C# · .NET 10 · Entity Framework Core · WPF · ASP.NET Core MVC`

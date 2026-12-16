@@ -17,7 +17,7 @@ public record BookingConfirmationEmail(string Subject, string Body)
                    $"Room: {room.Number} ({room.RoomType!.Name})\n" +
                    $"Check-in: {reservation.CheckIn:yyyy-MM-dd}\nCheck-out: {reservation.CheckOut:yyyy-MM-dd}\n" +
                    $"Nights: {reservation.Nights}\nTotal: {reservation.TotalPrice:0.00}\n\n" +
-                   "Your PDF voucher is attached. Show its QR code at reception.\n\nHotel Atlas";
+                   "Your PDF voucher is attached. Show its QR code at reception.\n\nHotel ISGI Azli";
 
         return new BookingConfirmationEmail($"Booking confirmed {reservation.Code}", body);
     }

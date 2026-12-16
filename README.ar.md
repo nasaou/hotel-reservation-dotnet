@@ -112,7 +112,7 @@ HOTEL_DB_PROVIDER=postgres HOTEL_SMTP_HOST=localhost HOTEL_SMTP_PORT=1025 HOTEL_
 
 ## العرض التقديمي
 
-يوجد عرض تقديمي متحرك حول البنية في المجلد [`presentation/`](presentation/): افتح الملف `Hotel_Atlas_Deck.html` في أي متصفح (يعمل بدون إنترنت، الأسهم للتنقل، F لملء الشاشة). توجد نسخة PDF بجانبه.
+يوجد عرض تقديمي متحرك حول البنية في المجلد [`presentation/`](presentation/): افتح الملف `Hotel_ISGI_Azli_Deck.html` في أي متصفح (يعمل بدون إنترنت، الأسهم للتنقل، F لملء الشاشة). توجد نسخة PDF بجانبه.
 
 ## ملاحظات صريحة
 

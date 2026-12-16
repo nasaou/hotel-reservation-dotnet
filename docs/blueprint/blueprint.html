@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hotel Atlas · architecture blueprint</title>
+<title>Hotel ISGI Azli · architecture blueprint</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -210,7 +210,7 @@ body.noanim *{animation:none!important;transition:none!important}
 </head>
 <body>
 <header>
-  <h1>Hotel Atlas · architecture blueprint<small>Domain-driven, hexagonal .NET: one core, two screens</small></h1>
+  <h1>Hotel ISGI Azli · architecture blueprint<small>Domain-driven, hexagonal .NET: one core, two screens</small></h1>
   <div class="seg"><button id="mArch" class="on">Architecture</button><button id="mMod">Modules</button><button id="mFlow">Flows &amp; use cases</button></div><div class="bar"><button id="bRel">All relations</button><button id="bFold">Fold all</button></div>
 </header>
 <div id="mbar">
@@ -547,7 +547,7 @@ $('bRel').addEventListener('click', e => { allRel = !allRel; e.currentTarget.cla
 build();
 buildInfo();
 buildWires();
-show({"title": "Hotel Atlas: one core, two screens", "body": ["Hotel.Domain holds the rules and every port. It imports nothing.", "Hotel.Application has one class per use case.", "Hotel.Infrastructure has one adapter per port.", "Hotel.Web and Hotel.Wpf are the two screens."], "why": "Because arrows point inward, the database, the email provider and the screens can change without touching a rule. A test checks it.", "kind": "Start here"});
+show({"title": "Hotel ISGI Azli: one core, two screens", "body": ["Hotel.Domain holds the rules and every port. It imports nothing.", "Hotel.Application has one class per use case.", "Hotel.Infrastructure has one adapter per port.", "Hotel.Web and Hotel.Wpf are the two screens."], "why": "Because arrows point inward, the database, the email provider and the screens can change without touching a rule. A test checks it.", "kind": "Start here"});
 /*TEST*/
 (function frame(){ if (!document.body.classList.contains("mod") && !document.body.classList.contains("fv")){ if (dirty){ dirty = false; doLayout(); } draw(); } requestAnimationFrame(frame); })();
 </script>

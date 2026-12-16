@@ -1,4 +1,4 @@
-# Hotel Atlas architecture
+# Hotel ISGI Azli architecture
 
 This page is the contract. The README is the tour.
 
