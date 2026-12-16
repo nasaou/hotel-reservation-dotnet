@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
-using Hotel.Application;
-using Hotel.Domain;
+using Hotel.Application.Staff;
+using Hotel.Domain.Staff;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Wpf.ViewModels;
@@ -27,19 +27,19 @@ public class StaffViewModel : ViewModelBase
         SearchCommand = new RelayCommand(Load);
         AddCommand = new RelayCommand(async () =>
         {
-            if (await _run.RunAsync(sp => sp.GetRequiredService<StaffService>().CreateAsync(Email, FullName, GetPassword?.Invoke() ?? "", Role)) != null)
+            if (await _run.RunAsync(sp => sp.GetRequiredService<CreateStaff>().CallAsync(Email, FullName, GetPassword?.Invoke() ?? "", Role)) != null)
             { Email = FullName = ""; await Load(); }
         });
         DeleteCommand = new RelayCommand(async () =>
         {
             if (Selected == null) return; var id = Selected.Id;
-            if (await _run.RunAsync(sp => sp.GetRequiredService<StaffService>().DeleteAsync(id))) await Load();
+            if (await _run.RunAsync(sp => sp.GetRequiredService<DeleteStaff>().CallAsync(id))) await Load();
         }, () => Selected != null);
     }
 
     public async Task Load()
     {
-        var page = await _run.RunAsync(sp => sp.GetRequiredService<StaffService>().SearchAsync(string.IsNullOrWhiteSpace(Search) ? null : Search, 1, 200));
+        var page = await _run.RunAsync(sp => sp.GetRequiredService<SearchStaff>().CallAsync(Search, 1, 200));
         Users.Clear(); foreach (var u in page?.Items ?? Array.Empty<AppUser>()) Users.Add(u);
     }
 }

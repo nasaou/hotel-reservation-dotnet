@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
-using Hotel.Application;
-using Hotel.Domain;
+using Hotel.Application.Reporting;
+using Hotel.Application.Reservations;
+using Hotel.Domain.Reservations;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Wpf.ViewModels;
@@ -40,7 +41,7 @@ public class ReservationsViewModel : ViewModelBase
     public System.Windows.Input.ICommand ExportCsvCommand { get; }
     public System.Windows.Input.ICommand ExportExcelCommand { get; }
 
-    private ReservationFilter Filter => new(string.IsNullOrWhiteSpace(Text) ? null : Text, StatusFilter, null, null, SortBy, Descending);
+    private ReservationQuery Query => new(string.IsNullOrWhiteSpace(Text) ? null : Text, StatusFilter, null, null, SortBy, Descending);
 
     public ReservationsViewModel(IScopeRunner run, IDialogs dlg)
     {
@@ -55,33 +56,33 @@ public class ReservationsViewModel : ViewModelBase
         ExportCsvCommand = new RelayCommand(async () =>
         {
             var path = _dlg.SaveFile("CSV|*.csv", "reservations.csv"); if (path == null) return;
-            var csv = await _run.RunAsync(sp => sp.GetRequiredService<DataExchangeService>().ExportReservationsCsvAsync(Filter));
+            var csv = await _run.RunAsync(sp => sp.GetRequiredService<ExportReservationsCsv>().CallAsync(Query));
             if (csv != null) { await System.IO.File.WriteAllTextAsync(path, csv); _dlg.Info("Exported to " + path); }
         });
         ExportExcelCommand = new RelayCommand(async () =>
         {
             var path = _dlg.SaveFile("Excel|*.xlsx", "reservations.xlsx"); if (path == null) return;
-            var bytes = await _run.RunAsync(sp => sp.GetRequiredService<DataExchangeService>().ExportReservationsExcelAsync(Filter));
+            var bytes = await _run.RunAsync(sp => sp.GetRequiredService<ExportReservationsExcel>().CallAsync(Query));
             if (bytes != null) { await System.IO.File.WriteAllBytesAsync(path, bytes); _dlg.Info("Exported to " + path); }
         });
     }
 
     public async Task Load()
     {
-        var page = await _run.RunAsync(sp => sp.GetRequiredService<ReservationAdminService>().SearchAsync(Filter, _page, PageSize));
+        var page = await _run.RunAsync(sp => sp.GetRequiredService<SearchReservations>().CallAsync(Query, _page, PageSize));
         if (page == null) return;
         _total = page.Total; _totalPages = Math.Max(1, page.TotalPages); _page = Math.Min(_page, _totalPages);
         Items.Clear();
         foreach (var r in page.Items)
-            Items.Add(new ReservationRow(r.Id, r.Code, r.Client?.FullName ?? "", r.Room?.Number ?? "", r.CheckIn.ToString("yyyy-MM-dd"),
-                r.CheckOut.ToString("yyyy-MM-dd"), r.TotalPrice, ReservationAdminService.Paid(r), ReservationAdminService.Balance(r), r.Status));
+            Items.Add(new ReservationRow(r.Id, r.Code.Value, r.Client?.FullName ?? "", r.Room?.Number ?? "", r.CheckIn.ToString("yyyy-MM-dd"),
+                r.CheckOut.ToString("yyyy-MM-dd"), r.TotalPrice, r.AmountPaid, r.Balance, r.Status));
         Raise(nameof(PageInfo));
     }
 
     private async Task Move(ReservationStatus next)
     {
         if (Selected == null) return;
-        if (await _run.RunAsync(sp => sp.GetRequiredService<ReservationAdminService>().ChangeStatusAsync(Selected.Id, next))) await Load();
+        if (await _run.RunAsync(sp => sp.GetRequiredService<ChangeReservationStatus>().CallAsync(Selected.Id, next))) await Load();
     }
 
     private async Task Pay()
@@ -90,7 +91,7 @@ public class ReservationsViewModel : ViewModelBase
         if (!decimal.TryParse(PaymentText, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var amount))
         { _dlg.Error("Enter the amount as a number, e.g. 120.50"); return; }
         var id = Selected.Id;
-        if (await _run.RunAsync(sp => sp.GetRequiredService<ReservationAdminService>().RecordPaymentAsync(id, amount, Method)) != null)
+        if (await _run.RunAsync(sp => sp.GetRequiredService<RecordPayment>().CallAsync(id, amount, Method)) != null)
         { PaymentText = ""; await Load(); }
     }
 }

@@ -1,5 +1,5 @@
-using Hotel.Application;
-using Hotel.Application.Abstractions;
+using Hotel.Domain.Staff;
+using Hotel.Domain.Staff.Ports;
 using Hotel.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,7 +18,7 @@ public class UserRepository(HotelDbContext db) : IUserRepository
 
     public void Remove(AppUser user) => db.Users.Remove(user);
 
-    public Task<PagedResult<AppUser>> SearchAsync(string? text, int page, int pageSize, CancellationToken ct = default)
+    public Task<Page<AppUser>> SearchAsync(string? text, int page, int pageSize, CancellationToken ct = default)
     {
         var q = db.Users.AsQueryable();
         if (!string.IsNullOrWhiteSpace(text))

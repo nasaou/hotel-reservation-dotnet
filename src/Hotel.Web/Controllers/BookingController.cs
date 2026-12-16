@@ -1,12 +1,14 @@
 using System.Security.Claims;
-using Hotel.Application;
+using Hotel.Application.Reservations;
+using Hotel.Domain.Reservations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Hotel.Web.Controllers;
 
 [Authorize]
-public class BookingController(BookingService booking, ILogger<BookingController> log) : Controller
+public class BookingController(BookRoom book, GetReservationForClient owned, GetReservationVoucher voucher,
+    ListReservationsForClient mine, ILogger<BookingController> log) : Controller
 {
     private int ClientId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -15,7 +17,7 @@ public class BookingController(BookingService booking, ILogger<BookingController
     {
         try
         {
-            var r = await booking.BookAsync(ClientId, roomId, checkIn, checkOut);
+            var r = await book.CallAsync(ClientId, roomId, StayPeriod.Create(checkIn, checkOut));
             log.LogInformation("Reservation {Code} created for client {ClientId}", r.Code, ClientId);
             return RedirectToAction(nameof(Confirmation), new { id = r.Id });
         }
@@ -29,15 +31,15 @@ public class BookingController(BookingService booking, ILogger<BookingController
 
     public async Task<IActionResult> Confirmation(int id)
     {
-        var r = await booking.GetForClientAsync(id, ClientId);
+        var r = await owned.CallAsync(id, ClientId);
         return r == null ? NotFound() : View(r);
     }
 
     public async Task<IActionResult> Voucher(int id)
     {
-        var pdf = await booking.GetVoucherPdfAsync(id, ClientId);
+        var pdf = await voucher.CallAsync(id, ClientId);
         return pdf == null ? NotFound() : File(pdf, "application/pdf", $"voucher-{id}.pdf");
     }
 
-    public async Task<IActionResult> Mine() => View(await booking.ListForClientAsync(ClientId));
+    public async Task<IActionResult> Mine() => View(await mine.CallAsync(ClientId));
 }
