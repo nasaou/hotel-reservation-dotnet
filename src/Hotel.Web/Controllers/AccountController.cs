@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using Hotel.Application.Clients;
-using Microsoft.AspNetCore.Authentication;
+using Hotel.Application.UseCases.Clients;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Hotel.Web.Controllers;

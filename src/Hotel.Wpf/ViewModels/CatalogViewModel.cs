@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
-using Hotel.Application.Inventory;
-using Hotel.Application.Reporting;
-using Hotel.Domain.Inventory;
+using Hotel.Application.UseCases.Inventory;
+using Hotel.Application.UseCases.Reporting;
+using Hotel.Domain.Models.Inventory;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Wpf.ViewModels;

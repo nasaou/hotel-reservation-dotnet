@@ -1,6 +1,6 @@
 using System.Windows;
-using Hotel.Application.Abstractions;
-using Hotel.Infrastructure;
+using Hotel.Domain.Ports.Persistence;
+using Hotel.Infrastructure.Composition;
 using Hotel.Wpf.ViewModels;
 using Hotel.Wpf.Views;
 using Microsoft.Extensions.DependencyInjection;

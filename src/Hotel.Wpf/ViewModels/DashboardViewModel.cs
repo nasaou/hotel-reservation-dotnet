@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
-using Hotel.Application.Reporting;
-using Hotel.Domain.Reporting;
+using Hotel.Application.UseCases.Reporting;
+using Hotel.Domain.Models.Reporting;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Wpf.ViewModels;

@@ -26,18 +26,44 @@ A hotel needs two programs that share the same brain: a **desktop back office** 
 
 Think of an onion. The **centre** (Domain) holds the pure business rules and knows nothing about databases or screens. Around it the **Application** layer describes the use cases ("book a room", "record a payment") and lists what it needs from the outside as **ports** (interfaces such as `IEmailSender`). The **Infrastructure** layer plugs real tools into those ports: SQLite through EF Core, QuestPDF for PDFs, QRCoder for QR codes, ClosedXML for Excel, a log file or SMTP for email. The two screens (**Hotel.Web** and **Hotel.Wpf**) sit on the outside and only call the use cases.
 
-Every context is laid out that way: `Hotel.Domain/Reservations`, `/Clients`, `/Inventory` (rooms and room types), `/Staff` and `/Reporting` hold the aggregates, the value objects and the ports; `Hotel.Application` holds one class per use case in the matching folder; the repositories, the CSV and Excel writers, the CSV reader, the PDF voucher and the email sender are the adapters in Infrastructure. Nothing outside Infrastructure knows EF Core exists.
+The code is laid out by **kind of thing**, not by feature, so you can see the hexagon in the folders:
+
+```
+src/
+├── Hotel.Domain/            the centre. Imports nothing.
+│   ├── Models/              Clients · Inventory · Reservations · Staff · Reporting   (aggregates, value objects)
+│   ├── Ports/               interfaces the domain needs from the outside
+│   │   ├── Persistence/     repositories, report queries, unit of work, database initializer
+│   │   ├── Documents/       voucher PDF, CSV and Excel writers, CSV reader
+│   │   └── Platform/        clock, email sender, password hasher
+│   └── Services/            pure rules: StayPricing, PasswordPolicy, EmailAddress
+├── Hotel.Application/
+│   └── UseCases/            one class per operation: Reservations · Clients · Inventory · Staff · Reporting
+├── Hotel.Infrastructure/    the adapters. One folder per technology.
+│   ├── Persistence/         EF Core: DbContext, Repositories/, Queries/, unit of work, seeding
+│   ├── Email/               log file, SMTP, Resend
+│   ├── Documents/           QuestPDF + QRCoder, ClosedXML, CSV
+│   ├── Security/            PBKDF2 password hashing
+│   ├── Time/                system clock
+│   └── Composition/         AddHotel(...): the one place that plugs adapters into ports
+├── Hotel.Web/               driving adapter 1: MVC front office
+└── Hotel.Wpf/               driving adapter 2: WPF back office
+```
+
+**Ports and adapters, where to look.** A *port* is an interface. A *driven* (outbound) port is something the business needs done for it: `IReservationRepository`, `IEmailSender`, `IVoucherGenerator`. All of them live in `Hotel.Domain/Ports`, and each file says `PORT` above the interface. Its *adapter* is the class in `Hotel.Infrastructure` that does the real work, and says `ADAPTER for ...` above the class. A *driving* (inbound) port is how the outside asks the business to do something. Here it is the use case itself: `BookRoom.CallAsync(...)`. Those are marked `INBOUND PORT`. The two screens are the adapters that call them. Making the inbound port an explicit interface per use case would add 30 files and no new behaviour, so it is left implicit on purpose.
+
+The rule is checked by a test (`tests/Hotel.Tests/ArchitectureTests.cs`), not just written here. More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 The rule: **arrows point inward only**. Because of that you can swap SQLite for another database, or the PDF library for another one, without touching a single business rule, and every rule can be tested without a screen or a database.
 
 | Project | Role |
 |---|---|
-| `Hotel.Domain` | The aggregates (`Reservation`, `Client`, `Room`, `RoomType`, `AppUser`), their value objects (`StayPeriod`, `ReservationCode`), the rules they own (lifecycle, pricing, prices and capacity, email and password shape) and the ports |
-| `Hotel.Application` | One class per use case (BookRoom, RecordPayment, RegisterClient, AddRoomType, CreateStaff, BuildDashboard, ExportReservationsCsv, ...) plus the capability ports (clock, email, password hashing, voucher, CSV and Excel writers, CSV reader) |
-| `Hotel.Infrastructure` | The adapters: EF Core repositories and the dashboard and report queries, PBKDF2 password hashing, QuestPDF + QRCoder voucher, ClosedXML and CSV writers, CSV reader, email (log file, SMTP or Resend), `AddHotel(...)` wiring |
+| `Hotel.Domain` | The aggregates (`Reservation`, `Client`, `Room`, `RoomType`, `AppUser`), their value objects (`StayPeriod`, `ReservationCode`), the rules they own, and every port |
+| `Hotel.Application` | One class per use case (BookRoom, RecordPayment, RegisterClient, AddRoomType, CreateStaff, BuildDashboard, ExportReservationsCsv, ...) |
+| `Hotel.Infrastructure` | The adapters: EF Core repositories and queries, PBKDF2 hashing, QuestPDF + QRCoder voucher, ClosedXML and CSV writers, CSV reader, email (log file, SMTP or Resend), and the `AddHotel(...)` composition root |
 | `Hotel.Web` | MVC front office, cookie authentication, Bootstrap |
 | `Hotel.Wpf` | WPF back office, MVVM, thin views |
-| `Hotel.Tests` | xUnit tests on an in-memory SQLite database |
+| `Hotel.Tests` | xUnit tests on an in-memory SQLite database, plus the architecture rules |
 
 ### SOLID, in plain words
 

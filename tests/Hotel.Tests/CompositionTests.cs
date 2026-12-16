@@ -1,10 +1,12 @@
-using Hotel.Application.Abstractions;
-using Hotel.Application.Clients;
-using Hotel.Application.Inventory;
-using Hotel.Application.Reporting;
-using Hotel.Application.Reservations;
-using Hotel.Application.Staff;
-using Hotel.Infrastructure;
+using Hotel.Application.UseCases.Clients;
+using Hotel.Application.UseCases.Inventory;
+using Hotel.Application.UseCases.Reporting;
+using Hotel.Application.UseCases.Reservations;
+using Hotel.Application.UseCases.Staff;
+using Hotel.Domain.Ports.Documents;
+using Hotel.Domain.Ports.Persistence;
+using Hotel.Domain.Ports.Platform;
+using Hotel.Infrastructure.Composition;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

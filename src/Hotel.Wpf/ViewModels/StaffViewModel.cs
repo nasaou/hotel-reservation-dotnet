@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
-using Hotel.Application.Staff;
-using Hotel.Domain.Staff;
+using Hotel.Application.UseCases.Staff;
+using Hotel.Domain.Models.Staff;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Wpf.ViewModels;

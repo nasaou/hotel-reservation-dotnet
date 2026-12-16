@@ -1,0 +1,2378 @@
+{
+ "layers": [
+  {
+   "id": "domain",
+   "name": "Domain",
+   "color": "#6cc3f5",
+   "core": true,
+   "entry": false
+  },
+  {
+   "id": "application",
+   "name": "Application",
+   "color": "#f0c36b",
+   "core": true,
+   "entry": false
+  },
+  {
+   "id": "infrastructure",
+   "name": "Infrastructure",
+   "color": "#8fe0b5",
+   "core": true,
+   "entry": false
+  },
+  {
+   "id": "interfaces",
+   "name": "Screens (Web, WPF)",
+   "color": "#d3a0f0",
+   "core": false,
+   "entry": true
+  }
+ ],
+ "root": "DependencyInjection",
+ "classes": [
+  {
+   "id": "Reservation",
+   "layer": "domain",
+   "pkg": "domain.models.reservations",
+   "st": "entity",
+   "file": "Hotel.Domain/Models/Reservations/Reservation.cs",
+   "doc": "The reservation aggregate root. Every change goes through its methods, so a rule cannot be skipped."
+  },
+  {
+   "id": "Payment",
+   "layer": "domain",
+   "pkg": "domain.models.reservations",
+   "st": "entity",
+   "file": "Hotel.Domain/Models/Reservations/Payment.cs",
+   "doc": "Money received against one reservation."
+  },
+  {
+   "id": "ReservationCode",
+   "layer": "domain",
+   "pkg": "domain.models.reservations",
+   "st": "value object",
+   "file": "Hotel.Domain/Models/Reservations/ReservationCode.cs",
+   "doc": "The public code of a reservation, with one fixed shape."
+  },
+  {
+   "id": "StayPeriod",
+   "layer": "domain",
+   "pkg": "domain.models.reservations",
+   "st": "value object",
+   "file": "Hotel.Domain/Models/Reservations/StayPeriod.cs",
+   "doc": "Check-in and check-out dates. It holds the one overlap rule."
+  },
+  {
+   "id": "ReservationStatus",
+   "layer": "domain",
+   "pkg": "domain.models.reservations",
+   "st": "enumeration",
+   "file": "Hotel.Domain/Models/Reservations/ReservationStatus.cs",
+   "doc": "Pending, Confirmed, CheckedIn, CheckedOut or Cancelled."
+  },
+  {
+   "id": "PaymentMethod",
+   "layer": "domain",
+   "pkg": "domain.models.reservations",
+   "st": "enumeration",
+   "file": "Hotel.Domain/Models/Reservations/ReservationStatus.cs",
+   "doc": "Cash, Card or Transfer."
+  },
+  {
+   "id": "ReservationLifecycle",
+   "layer": "domain",
+   "pkg": "domain.models.reservations",
+   "st": "utility",
+   "file": "Hotel.Domain/Models/Reservations/ReservationStatus.cs",
+   "doc": "The only legal moves between statuses."
+  },
+  {
+   "id": "ReservationQuery",
+   "layer": "domain",
+   "pkg": "domain.models.reservations",
+   "st": "value object",
+   "file": "Hotel.Domain/Models/Reservations/ReservationQuery.cs",
+   "doc": "A back-office filter: text, status, dates and sort order."
+  },
+  {
+   "id": "InvalidBookingRequest",
+   "layer": "domain",
+   "pkg": "domain.models.reservations",
+   "st": "exception",
+   "file": "Hotel.Domain/Models/Reservations/ReservationErrors.cs",
+   "doc": "A booking request that is malformed."
+  },
+  {
+   "id": "ReservationRuleViolation",
+   "layer": "domain",
+   "pkg": "domain.models.reservations",
+   "st": "exception",
+   "file": "Hotel.Domain/Models/Reservations/ReservationErrors.cs",
+   "doc": "A booking request that a rule refuses."
+  },
+  {
+   "id": "Client",
+   "layer": "domain",
+   "pkg": "domain.models.clients",
+   "st": "entity",
+   "file": "Hotel.Domain/Models/Clients/Client.cs",
+   "doc": "A front-office customer. The email is always normalized."
+  },
+  {
+   "id": "Room",
+   "layer": "domain",
+   "pkg": "domain.models.inventory",
+   "st": "entity",
+   "file": "Hotel.Domain/Models/Inventory/Room.cs",
+   "doc": "A physical room: its number and whether it is in service."
+  },
+  {
+   "id": "RoomType",
+   "layer": "domain",
+   "pkg": "domain.models.inventory",
+   "st": "entity",
+   "file": "Hotel.Domain/Models/Inventory/RoomType.cs",
+   "doc": "What a room is: name, nightly price, capacity."
+  },
+  {
+   "id": "AppUser",
+   "layer": "domain",
+   "pkg": "domain.models.staff",
+   "st": "entity",
+   "file": "Hotel.Domain/Models/Staff/AppUser.cs",
+   "doc": "A back-office account with a role."
+  },
+  {
+   "id": "UserRole",
+   "layer": "domain",
+   "pkg": "domain.models.staff",
+   "st": "enumeration",
+   "file": "Hotel.Domain/Models/Staff/AppUser.cs",
+   "doc": "Admin or Employee."
+  },
+  {
+   "id": "DashboardStats",
+   "layer": "domain",
+   "pkg": "domain.models.reporting",
+   "st": "value object",
+   "file": "Hotel.Domain/Models/Reporting/Reports.cs",
+   "doc": "The numbers on the dashboard for today."
+  },
+  {
+   "id": "DashboardReport",
+   "layer": "domain",
+   "pkg": "domain.models.reporting",
+   "st": "value object",
+   "file": "Hotel.Domain/Models/Reporting/Reports.cs",
+   "doc": "The stats plus the alerts that need a person."
+  },
+  {
+   "id": "Alert",
+   "layer": "domain",
+   "pkg": "domain.models.reporting",
+   "st": "value object",
+   "file": "Hotel.Domain/Models/Reporting/Reports.cs",
+   "doc": "One line to look at, with a level the screen turns into a colour."
+  },
+  {
+   "id": "StaySummary",
+   "layer": "domain",
+   "pkg": "domain.models.reporting",
+   "st": "value object",
+   "file": "Hotel.Domain/Models/Reporting/Reports.cs",
+   "doc": "Just enough of a stay to count it."
+  },
+  {
+   "id": "ReservationReportLine",
+   "layer": "domain",
+   "pkg": "domain.models.reporting",
+   "st": "value object",
+   "file": "Hotel.Domain/Models/Reporting/Reports.cs",
+   "doc": "One flat row of the reservation export."
+  },
+  {
+   "id": "Page",
+   "layer": "domain",
+   "pkg": "domain",
+   "st": "value object",
+   "file": "Hotel.Domain/Page.cs",
+   "doc": "One page of a list plus the total count."
+  },
+  {
+   "id": "InvalidRequest",
+   "layer": "domain",
+   "pkg": "domain",
+   "st": "exception",
+   "file": "Hotel.Domain/Errors.cs",
+   "doc": "The request is malformed."
+  },
+  {
+   "id": "RuleViolation",
+   "layer": "domain",
+   "pkg": "domain",
+   "st": "exception",
+   "file": "Hotel.Domain/Errors.cs",
+   "doc": "The request is well formed but a rule refuses it."
+  },
+  {
+   "id": "StayPricing",
+   "layer": "domain",
+   "pkg": "domain.services",
+   "st": "utility",
+   "file": "Hotel.Domain/Services/StayPricing.cs",
+   "doc": "What a stay costs."
+  },
+  {
+   "id": "PasswordPolicy",
+   "layer": "domain",
+   "pkg": "domain.services",
+   "st": "utility",
+   "file": "Hotel.Domain/Services/PasswordPolicy.cs",
+   "doc": "The password rule, in one place, because the client sign-up and the staff form both need it."
+  },
+  {
+   "id": "EmailAddress",
+   "layer": "domain",
+   "pkg": "domain.services",
+   "st": "utility",
+   "file": "Hotel.Domain/Services/EmailAddress.cs",
+   "doc": "An email address as this app stores it: trimmed, lower case, and with an @ in it."
+  },
+  {
+   "id": "IReservationRepository",
+   "layer": "domain",
+   "pkg": "domain.ports.persistence",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Persistence/IReservationRepository.cs",
+   "doc": "The only way in and out of the reservations table."
+  },
+  {
+   "id": "IRoomRepository",
+   "layer": "domain",
+   "pkg": "domain.ports.persistence",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Persistence/IRoomRepository.cs",
+   "doc": "One port per aggregate: every room read and write the use cases need lives here, including the availability query the booking flow runs (active rooms, right capacity, not"
+  },
+  {
+   "id": "IRoomTypeRepository",
+   "layer": "domain",
+   "pkg": "domain.ports.persistence",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Persistence/IRoomTypeRepository.cs",
+   "doc": "One port per aggregate: every room type read and write the use cases need lives here, so there is exactly one adapter for the room types table."
+  },
+  {
+   "id": "IClientRepository",
+   "layer": "domain",
+   "pkg": "domain.ports.persistence",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Persistence/IClientRepository.cs",
+   "doc": "The only way in and out of the clients table."
+  },
+  {
+   "id": "IUserRepository",
+   "layer": "domain",
+   "pkg": "domain.ports.persistence",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Persistence/IUserRepository.cs",
+   "doc": "The only way in and out of the staff table."
+  },
+  {
+   "id": "IDashboardQueries",
+   "layer": "domain",
+   "pkg": "domain.ports.persistence",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Persistence/IDashboardQueries.cs",
+   "doc": "The read side of the dashboard."
+  },
+  {
+   "id": "IReservationReportReader",
+   "layer": "domain",
+   "pkg": "domain.ports.persistence",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Persistence/IReservationReportReader.cs",
+   "doc": "Reservations as export rows."
+  },
+  {
+   "id": "IUnitOfWork",
+   "layer": "domain",
+   "pkg": "domain.ports.persistence",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Persistence/IUnitOfWork.cs",
+   "doc": "Saves every pending change in one transaction."
+  },
+  {
+   "id": "IDatabaseInitializer",
+   "layer": "domain",
+   "pkg": "domain.ports.persistence",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Persistence/IDatabaseInitializer.cs",
+   "doc": "Creates the schema and the demo data on first run."
+  },
+  {
+   "id": "IVoucherGenerator",
+   "layer": "domain",
+   "pkg": "domain.ports.documents",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Documents/IVoucherGenerator.cs",
+   "doc": "The booking voucher as a PDF."
+  },
+  {
+   "id": "IReservationCsvExporter",
+   "layer": "domain",
+   "pkg": "domain.ports.documents",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Documents/IReservationCsvExporter.cs",
+   "doc": "Writes export rows as CSV text."
+  },
+  {
+   "id": "IReservationExcelExporter",
+   "layer": "domain",
+   "pkg": "domain.ports.documents",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Documents/IReservationExcelExporter.cs",
+   "doc": "Reservations to an Excel workbook, through a port so the use case never names a library."
+  },
+  {
+   "id": "IRoomTypeCsvReader",
+   "layer": "domain",
+   "pkg": "domain.ports.documents",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Documents/IRoomTypeCsvReader.cs",
+   "doc": "Reads the room type CSV format."
+  },
+  {
+   "id": "IClock",
+   "layer": "domain",
+   "pkg": "domain.ports.platform",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Platform/IClock.cs",
+   "doc": "The current time, so tests can fix it."
+  },
+  {
+   "id": "IEmailSender",
+   "layer": "domain",
+   "pkg": "domain.ports.platform",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Platform/IEmailSender.cs",
+   "doc": "Sends an email, with optional attachments."
+  },
+  {
+   "id": "IPasswordHasher",
+   "layer": "domain",
+   "pkg": "domain.ports.platform",
+   "st": "interface",
+   "file": "Hotel.Domain/Ports/Platform/IPasswordHasher.cs",
+   "doc": "Hashes and checks passwords."
+  },
+  {
+   "id": "EmailAttachment",
+   "layer": "domain",
+   "pkg": "domain.ports.platform",
+   "st": "value object",
+   "file": "Hotel.Domain/Ports/Platform/IEmailSender.cs",
+   "doc": "A file sent along with an email, such as the PDF voucher."
+  },
+  {
+   "id": "FindAvailableRooms",
+   "layer": "application",
+   "pkg": "application.usecases.reservations",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reservations/FindAvailableRooms.cs",
+   "doc": "Which rooms can I have for these dates? The availability question is answered by two ports: the reservation one knows which rooms are taken, the room one knows what is le"
+  },
+  {
+   "id": "BookRoom",
+   "layer": "application",
+   "pkg": "application.usecases.reservations",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reservations/BookRoom.cs",
+   "doc": "Book this room for these dates."
+  },
+  {
+   "id": "CancelReservation",
+   "layer": "application",
+   "pkg": "application.usecases.reservations",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reservations/CancelReservation.cs",
+   "doc": "I changed my mind."
+  },
+  {
+   "id": "ChangeReservationStatus",
+   "layer": "application",
+   "pkg": "application.usecases.reservations",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reservations/ChangeReservationStatus.cs",
+   "doc": "The back office moving a stay along: confirm, check in, check out, cancel."
+  },
+  {
+   "id": "RecordPayment",
+   "layer": "application",
+   "pkg": "application.usecases.reservations",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reservations/RecordPayment.cs",
+   "doc": "The guest paid."
+  },
+  {
+   "id": "SearchReservations",
+   "layer": "application",
+   "pkg": "application.usecases.reservations",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reservations/SearchReservations.cs",
+   "doc": "The back-office reservation list: filter, sort, page."
+  },
+  {
+   "id": "GetReservationForClient",
+   "layer": "application",
+   "pkg": "application.usecases.reservations",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reservations/GetReservationForClient.cs",
+   "doc": "The customer's own view of a booking."
+  },
+  {
+   "id": "ListReservationsForClient",
+   "layer": "application",
+   "pkg": "application.usecases.reservations",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reservations/ListReservationsForClient.cs",
+   "doc": "My bookings, newest first."
+  },
+  {
+   "id": "GetReservationVoucher",
+   "layer": "application",
+   "pkg": "application.usecases.reservations",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reservations/GetReservationVoucher.cs",
+   "doc": "The PDF voucher, and only for the guest who owns the booking."
+  },
+  {
+   "id": "RegisterClient",
+   "layer": "application",
+   "pkg": "application.usecases.clients",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Clients/RegisterClient.cs",
+   "doc": "Signing up on the website."
+  },
+  {
+   "id": "SignInClient",
+   "layer": "application",
+   "pkg": "application.usecases.clients",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Clients/SignInClient.cs",
+   "doc": "Signing in on the website."
+  },
+  {
+   "id": "CreateClient",
+   "layer": "application",
+   "pkg": "application.usecases.clients",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Clients/CreateClient.cs",
+   "doc": "A client created by the staff, from the back office."
+  },
+  {
+   "id": "UpdateClient",
+   "layer": "application",
+   "pkg": "application.usecases.clients",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Clients/UpdateClient.cs",
+   "doc": "The back office fixing a client's name or phone number."
+  },
+  {
+   "id": "DeleteClient",
+   "layer": "application",
+   "pkg": "application.usecases.clients",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Clients/DeleteClient.cs",
+   "doc": "A client with bookings cannot be deleted: the reservation history has to stay readable."
+  },
+  {
+   "id": "SearchClients",
+   "layer": "application",
+   "pkg": "application.usecases.clients",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Clients/SearchClients.cs",
+   "doc": "The back-office client list: filter by text, one page at a time."
+  },
+  {
+   "id": "ListRoomTypes",
+   "layer": "application",
+   "pkg": "application.usecases.inventory",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Inventory/ListRoomTypes.cs",
+   "doc": "What the back office shows in the rooms tab: the room types and the rooms."
+  },
+  {
+   "id": "ListRooms",
+   "layer": "application",
+   "pkg": "application.usecases.inventory",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Inventory/ListRooms.cs",
+   "doc": "ListRooms."
+  },
+  {
+   "id": "AddRoomType",
+   "layer": "application",
+   "pkg": "application.usecases.inventory",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Inventory/AddRoomType.cs",
+   "doc": "Adding a room type."
+  },
+  {
+   "id": "ChangeRoomTypePrice",
+   "layer": "application",
+   "pkg": "application.usecases.inventory",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Inventory/ChangeRoomTypePrice.cs",
+   "doc": "The nightly rate of an existing room type."
+  },
+  {
+   "id": "AddRoom",
+   "layer": "application",
+   "pkg": "application.usecases.inventory",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Inventory/AddRoom.cs",
+   "doc": "Adding a room to the hotel."
+  },
+  {
+   "id": "SetRoomActive",
+   "layer": "application",
+   "pkg": "application.usecases.inventory",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Inventory/SetRoomActive.cs",
+   "doc": "Take a room out of service, or put it back."
+  },
+  {
+   "id": "CreateStaff",
+   "layer": "application",
+   "pkg": "application.usecases.staff",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Staff/CreateStaff.cs",
+   "doc": "Adding an employee."
+  },
+  {
+   "id": "SignInStaff",
+   "layer": "application",
+   "pkg": "application.usecases.staff",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Staff/SignInStaff.cs",
+   "doc": "Signing in to the back office."
+  },
+  {
+   "id": "SearchStaff",
+   "layer": "application",
+   "pkg": "application.usecases.staff",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Staff/SearchStaff.cs",
+   "doc": "SearchStaff."
+  },
+  {
+   "id": "DeleteStaff",
+   "layer": "application",
+   "pkg": "application.usecases.staff",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Staff/DeleteStaff.cs",
+   "doc": "Deleting an employee is allowed, except for the last administrator: without one, nobody could manage the back office any more."
+  },
+  {
+   "id": "BuildDashboard",
+   "layer": "application",
+   "pkg": "application.usecases.reporting",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reporting/BuildDashboard.cs",
+   "doc": "The back-office dashboard: occupancy, arrivals and departures today, revenue over 30 days, and the alerts that need a human."
+  },
+  {
+   "id": "ExportReservationsCsv",
+   "layer": "application",
+   "pkg": "application.usecases.reporting",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reporting/ExportReservationsCsv.cs",
+   "doc": "The reservation list as a CSV file."
+  },
+  {
+   "id": "ExportReservationsExcel",
+   "layer": "application",
+   "pkg": "application.usecases.reporting",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reporting/ExportReservationsExcel.cs",
+   "doc": "The reservation list as an Excel workbook."
+  },
+  {
+   "id": "ImportRoomTypesCsv",
+   "layer": "application",
+   "pkg": "application.usecases.reporting",
+   "st": "use case",
+   "file": "Hotel.Application/UseCases/Reporting/ImportRoomTypesCsv.cs",
+   "doc": "Importing room types from a CSV file."
+  },
+  {
+   "id": "BookingConfirmationEmail",
+   "layer": "application",
+   "pkg": "application.usecases.reservations",
+   "st": "value object",
+   "file": "Hotel.Application/UseCases/Reservations/BookingConfirmationEmail.cs",
+   "doc": "The words of the booking confirmation email."
+  },
+  {
+   "id": "ImportResult",
+   "layer": "application",
+   "pkg": "application.usecases.reporting",
+   "st": "value object",
+   "file": "Hotel.Application/UseCases/Reporting/ImportRoomTypesCsv.cs",
+   "doc": "How a CSV import ended: added, skipped and bad lines."
+  },
+  {
+   "id": "ReservationRepository",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.persistence.repositories",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Persistence/Repositories/ReservationRepository.cs",
+   "doc": "The only adapter for the reservations table."
+  },
+  {
+   "id": "RoomRepository",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.persistence.repositories",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Persistence/Repositories/RoomRepository.cs",
+   "doc": "EF Core adapter for rooms."
+  },
+  {
+   "id": "RoomTypeRepository",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.persistence.repositories",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Persistence/Repositories/RoomTypeRepository.cs",
+   "doc": "EF Core adapter for room types."
+  },
+  {
+   "id": "ClientRepository",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.persistence.repositories",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Persistence/Repositories/ClientRepository.cs",
+   "doc": "EF Core adapter for clients."
+  },
+  {
+   "id": "UserRepository",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.persistence.repositories",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Persistence/Repositories/UserRepository.cs",
+   "doc": "EF Core adapter for staff accounts."
+  },
+  {
+   "id": "DashboardQueries",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.persistence.queries",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Persistence/Queries/DashboardQueries.cs",
+   "doc": "The dashboard's read adapter."
+  },
+  {
+   "id": "ReservationReportReader",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.persistence.queries",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Persistence/Queries/ReservationReportReader.cs",
+   "doc": "Turns reservations into flat export rows."
+  },
+  {
+   "id": "ReservationQueries",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.persistence.queries",
+   "st": "utility",
+   "file": "Hotel.Infrastructure/Persistence/Queries/ReservationQueries.cs",
+   "doc": "The shared filter and overlap query that the repository and the report reader both run."
+  },
+  {
+   "id": "EfUnitOfWork",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.persistence",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Persistence/EfUnitOfWork.cs",
+   "doc": "Saves the EF Core changes in one call."
+  },
+  {
+   "id": "DatabaseInitializer",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.persistence",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Persistence/DatabaseInitializer.cs",
+   "doc": "The seeding the two screens used to do themselves, behind a port so they never touch a DbContext."
+  },
+  {
+   "id": "HotelDbContext",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.persistence",
+   "st": "config",
+   "file": "Hotel.Infrastructure/Persistence/HotelDbContext.cs",
+   "doc": "The EF Core model: tables, indexes and how the aggregates map to them."
+  },
+  {
+   "id": "FileEmailSender",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.email",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Email/FileEmailSender.cs",
+   "doc": "ADAPTER for : appends each email to a log file."
+  },
+  {
+   "id": "SmtpEmailSender",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.email",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Email/SmtpEmailSender.cs",
+   "doc": "Always writes the log file, then also sends by SMTP."
+  },
+  {
+   "id": "ResendEmailSender",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.email",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Email/ResendEmailSender.cs",
+   "doc": "Always writes the log file, then sends through the Resend API."
+  },
+  {
+   "id": "SmtpSettings",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.email",
+   "st": "config",
+   "file": "Hotel.Infrastructure/Email/SmtpEmailSender.cs",
+   "doc": "SMTP settings read from environment variables."
+  },
+  {
+   "id": "ResendSettings",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.email",
+   "st": "config",
+   "file": "Hotel.Infrastructure/Email/ResendEmailSender.cs",
+   "doc": "Resend settings read from environment variables."
+  },
+  {
+   "id": "QuestPdfVoucherGenerator",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.documents",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Documents/QuestPdfVoucherGenerator.cs",
+   "doc": "Booking voucher as a PDF with the reservation code encoded in a QR code."
+  },
+  {
+   "id": "QrCoderGenerator",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.documents",
+   "st": "service",
+   "file": "Hotel.Infrastructure/Documents/QrCoderGenerator.cs",
+   "doc": "QR encoding with the QRCoder library."
+  },
+  {
+   "id": "ClosedXmlReservationExporter",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.documents",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Documents/ClosedXmlReservationExporter.cs",
+   "doc": "The Excel writer: the same columns as the CSV, built with ClosedXML."
+  },
+  {
+   "id": "CsvReservationExporter",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.documents",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Documents/CsvReservationExporter.cs",
+   "doc": "The CSV writer."
+  },
+  {
+   "id": "RoomTypeCsvReader",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.documents",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Documents/RoomTypeCsvReader.cs",
+   "doc": "The room type CSV format: name,description,price,capacity, with the first line optionally a header."
+  },
+  {
+   "id": "Pbkdf2PasswordHasher",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.security",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Security/Pbkdf2PasswordHasher.cs",
+   "doc": "ADAPTER for : PBKDF2-SHA256 with a random salt per password."
+  },
+  {
+   "id": "SystemClock",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.time",
+   "st": "adapter",
+   "file": "Hotel.Infrastructure/Time/SystemClock.cs",
+   "doc": "ADAPTER for : the real wall clock."
+  },
+  {
+   "id": "DependencyInjection",
+   "layer": "infrastructure",
+   "pkg": "infrastructure.composition",
+   "st": "composition root",
+   "file": "Hotel.Infrastructure/Composition/DependencyInjection.cs",
+   "doc": "The one place that plugs adapters into ports and registers every use case."
+  },
+  {
+   "id": "AccountController",
+   "layer": "interfaces",
+   "pkg": "web.controllers",
+   "st": "boundary",
+   "file": "Hotel.Web/Controllers/AccountController.cs",
+   "doc": "Register, sign in and sign out for guests."
+  },
+  {
+   "id": "BookingController",
+   "layer": "interfaces",
+   "pkg": "web.controllers",
+   "st": "boundary",
+   "file": "Hotel.Web/Controllers/BookingController.cs",
+   "doc": "Book a room, show the confirmation, download the voucher."
+  },
+  {
+   "id": "HomeController",
+   "layer": "interfaces",
+   "pkg": "web.controllers",
+   "st": "boundary",
+   "file": "Hotel.Web/Controllers/HomeController.cs",
+   "doc": "Home page and error page."
+  },
+  {
+   "id": "RoomsController",
+   "layer": "interfaces",
+   "pkg": "web.controllers",
+   "st": "boundary",
+   "file": "Hotel.Web/Controllers/RoomsController.cs",
+   "doc": "Lists the rooms that are free for the chosen dates."
+  },
+  {
+   "id": "ReservationsViewModel",
+   "layer": "interfaces",
+   "pkg": "wpf.viewmodels",
+   "st": "boundary",
+   "file": "Hotel.Wpf/ViewModels/ReservationsViewModel.cs",
+   "doc": "The reservation list: search, status moves, payments, exports."
+  },
+  {
+   "id": "CatalogViewModel",
+   "layer": "interfaces",
+   "pkg": "wpf.viewmodels",
+   "st": "boundary",
+   "file": "Hotel.Wpf/ViewModels/CatalogViewModel.cs",
+   "doc": "Room types and rooms: add, change price, switch on or off, import CSV."
+  },
+  {
+   "id": "ClientsViewModel",
+   "layer": "interfaces",
+   "pkg": "wpf.viewmodels",
+   "st": "boundary",
+   "file": "Hotel.Wpf/ViewModels/ClientsViewModel.cs",
+   "doc": "Clients: search, add, edit, delete."
+  },
+  {
+   "id": "DashboardViewModel",
+   "layer": "interfaces",
+   "pkg": "wpf.viewmodels",
+   "st": "boundary",
+   "file": "Hotel.Wpf/ViewModels/DashboardViewModel.cs",
+   "doc": "Shows the dashboard numbers and alerts."
+  },
+  {
+   "id": "LoginViewModel",
+   "layer": "interfaces",
+   "pkg": "wpf.viewmodels",
+   "st": "boundary",
+   "file": "Hotel.Wpf/ViewModels/LoginViewModel.cs",
+   "doc": "Staff sign-in."
+  },
+  {
+   "id": "StaffViewModel",
+   "layer": "interfaces",
+   "pkg": "wpf.viewmodels",
+   "st": "boundary",
+   "file": "Hotel.Wpf/ViewModels/StaffViewModel.cs",
+   "doc": "Employees: search, add, delete."
+  },
+  {
+   "id": "ScopeRunner",
+   "layer": "interfaces",
+   "pkg": "wpf.viewmodels",
+   "st": "service",
+   "file": "Hotel.Wpf/ViewModels/Infrastructure.cs",
+   "doc": "Runs each button click in its own DI scope and shows errors in a dialog."
+  }
+ ],
+ "relations": [
+  {
+   "a": "FindAvailableRooms",
+   "b": "IReservationRepository",
+   "t": "assoc",
+   "via": "reservations",
+   "role": "reservations",
+   "mult": "1"
+  },
+  {
+   "a": "FindAvailableRooms",
+   "b": "IRoomRepository",
+   "t": "assoc",
+   "via": "rooms",
+   "role": "rooms",
+   "mult": "1"
+  },
+  {
+   "a": "BookRoom",
+   "b": "IReservationRepository",
+   "t": "assoc",
+   "via": "reservations",
+   "role": "reservations",
+   "mult": "1"
+  },
+  {
+   "a": "BookRoom",
+   "b": "IRoomRepository",
+   "t": "assoc",
+   "via": "rooms",
+   "role": "rooms",
+   "mult": "1"
+  },
+  {
+   "a": "BookRoom",
+   "b": "IClientRepository",
+   "t": "assoc",
+   "via": "clients",
+   "role": "clients",
+   "mult": "1"
+  },
+  {
+   "a": "BookRoom",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "BookRoom",
+   "b": "IClock",
+   "t": "assoc",
+   "via": "clock",
+   "role": "clock",
+   "mult": "1"
+  },
+  {
+   "a": "BookRoom",
+   "b": "IEmailSender",
+   "t": "assoc",
+   "via": "email",
+   "role": "email",
+   "mult": "1"
+  },
+  {
+   "a": "BookRoom",
+   "b": "IVoucherGenerator",
+   "t": "assoc",
+   "via": "voucher",
+   "role": "voucher",
+   "mult": "1"
+  },
+  {
+   "a": "CancelReservation",
+   "b": "IReservationRepository",
+   "t": "assoc",
+   "via": "reservations",
+   "role": "reservations",
+   "mult": "1"
+  },
+  {
+   "a": "CancelReservation",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "ChangeReservationStatus",
+   "b": "IReservationRepository",
+   "t": "assoc",
+   "via": "reservations",
+   "role": "reservations",
+   "mult": "1"
+  },
+  {
+   "a": "ChangeReservationStatus",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "RecordPayment",
+   "b": "IReservationRepository",
+   "t": "assoc",
+   "via": "reservations",
+   "role": "reservations",
+   "mult": "1"
+  },
+  {
+   "a": "RecordPayment",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "RecordPayment",
+   "b": "IClock",
+   "t": "assoc",
+   "via": "clock",
+   "role": "clock",
+   "mult": "1"
+  },
+  {
+   "a": "SearchReservations",
+   "b": "IReservationRepository",
+   "t": "assoc",
+   "via": "reservations",
+   "role": "reservations",
+   "mult": "1"
+  },
+  {
+   "a": "GetReservationForClient",
+   "b": "IReservationRepository",
+   "t": "assoc",
+   "via": "reservations",
+   "role": "reservations",
+   "mult": "1"
+  },
+  {
+   "a": "ListReservationsForClient",
+   "b": "IReservationRepository",
+   "t": "assoc",
+   "via": "reservations",
+   "role": "reservations",
+   "mult": "1"
+  },
+  {
+   "a": "GetReservationVoucher",
+   "b": "GetReservationForClient",
+   "t": "assoc",
+   "via": "owned",
+   "role": "owned",
+   "mult": "1"
+  },
+  {
+   "a": "GetReservationVoucher",
+   "b": "IVoucherGenerator",
+   "t": "assoc",
+   "via": "voucher",
+   "role": "voucher",
+   "mult": "1"
+  },
+  {
+   "a": "RegisterClient",
+   "b": "IClientRepository",
+   "t": "assoc",
+   "via": "clients",
+   "role": "clients",
+   "mult": "1"
+  },
+  {
+   "a": "RegisterClient",
+   "b": "IPasswordHasher",
+   "t": "assoc",
+   "via": "hasher",
+   "role": "hasher",
+   "mult": "1"
+  },
+  {
+   "a": "RegisterClient",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "SignInClient",
+   "b": "IClientRepository",
+   "t": "assoc",
+   "via": "clients",
+   "role": "clients",
+   "mult": "1"
+  },
+  {
+   "a": "SignInClient",
+   "b": "IPasswordHasher",
+   "t": "assoc",
+   "via": "hasher",
+   "role": "hasher",
+   "mult": "1"
+  },
+  {
+   "a": "CreateClient",
+   "b": "IClientRepository",
+   "t": "assoc",
+   "via": "clients",
+   "role": "clients",
+   "mult": "1"
+  },
+  {
+   "a": "CreateClient",
+   "b": "IPasswordHasher",
+   "t": "assoc",
+   "via": "hasher",
+   "role": "hasher",
+   "mult": "1"
+  },
+  {
+   "a": "CreateClient",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "UpdateClient",
+   "b": "IClientRepository",
+   "t": "assoc",
+   "via": "clients",
+   "role": "clients",
+   "mult": "1"
+  },
+  {
+   "a": "UpdateClient",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "DeleteClient",
+   "b": "IClientRepository",
+   "t": "assoc",
+   "via": "clients",
+   "role": "clients",
+   "mult": "1"
+  },
+  {
+   "a": "DeleteClient",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "SearchClients",
+   "b": "IClientRepository",
+   "t": "assoc",
+   "via": "clients",
+   "role": "clients",
+   "mult": "1"
+  },
+  {
+   "a": "ListRoomTypes",
+   "b": "IRoomTypeRepository",
+   "t": "assoc",
+   "via": "types",
+   "role": "types",
+   "mult": "1"
+  },
+  {
+   "a": "ListRooms",
+   "b": "IRoomRepository",
+   "t": "assoc",
+   "via": "rooms",
+   "role": "rooms",
+   "mult": "1"
+  },
+  {
+   "a": "AddRoomType",
+   "b": "IRoomTypeRepository",
+   "t": "assoc",
+   "via": "types",
+   "role": "types",
+   "mult": "1"
+  },
+  {
+   "a": "AddRoomType",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "ChangeRoomTypePrice",
+   "b": "IRoomTypeRepository",
+   "t": "assoc",
+   "via": "types",
+   "role": "types",
+   "mult": "1"
+  },
+  {
+   "a": "ChangeRoomTypePrice",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "AddRoom",
+   "b": "IRoomRepository",
+   "t": "assoc",
+   "via": "rooms",
+   "role": "rooms",
+   "mult": "1"
+  },
+  {
+   "a": "AddRoom",
+   "b": "IRoomTypeRepository",
+   "t": "assoc",
+   "via": "types",
+   "role": "types",
+   "mult": "1"
+  },
+  {
+   "a": "AddRoom",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "SetRoomActive",
+   "b": "IRoomRepository",
+   "t": "assoc",
+   "via": "rooms",
+   "role": "rooms",
+   "mult": "1"
+  },
+  {
+   "a": "SetRoomActive",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "CreateStaff",
+   "b": "IUserRepository",
+   "t": "assoc",
+   "via": "users",
+   "role": "users",
+   "mult": "1"
+  },
+  {
+   "a": "CreateStaff",
+   "b": "IPasswordHasher",
+   "t": "assoc",
+   "via": "hasher",
+   "role": "hasher",
+   "mult": "1"
+  },
+  {
+   "a": "CreateStaff",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "SignInStaff",
+   "b": "IUserRepository",
+   "t": "assoc",
+   "via": "users",
+   "role": "users",
+   "mult": "1"
+  },
+  {
+   "a": "SignInStaff",
+   "b": "IPasswordHasher",
+   "t": "assoc",
+   "via": "hasher",
+   "role": "hasher",
+   "mult": "1"
+  },
+  {
+   "a": "SearchStaff",
+   "b": "IUserRepository",
+   "t": "assoc",
+   "via": "users",
+   "role": "users",
+   "mult": "1"
+  },
+  {
+   "a": "DeleteStaff",
+   "b": "IUserRepository",
+   "t": "assoc",
+   "via": "users",
+   "role": "users",
+   "mult": "1"
+  },
+  {
+   "a": "DeleteStaff",
+   "b": "IUnitOfWork",
+   "t": "assoc",
+   "via": "uow",
+   "role": "uow",
+   "mult": "1"
+  },
+  {
+   "a": "BuildDashboard",
+   "b": "IDashboardQueries",
+   "t": "assoc",
+   "via": "queries",
+   "role": "queries",
+   "mult": "1"
+  },
+  {
+   "a": "BuildDashboard",
+   "b": "IClock",
+   "t": "assoc",
+   "via": "clock",
+   "role": "clock",
+   "mult": "1"
+  },
+  {
+   "a": "ExportReservationsCsv",
+   "b": "IReservationReportReader",
+   "t": "assoc",
+   "via": "reader",
+   "role": "reader",
+   "mult": "1"
+  },
+  {
+   "a": "ExportReservationsCsv",
+   "b": "IReservationCsvExporter",
+   "t": "assoc",
+   "via": "exporter",
+   "role": "exporter",
+   "mult": "1"
+  },
+  {
+   "a": "ExportReservationsExcel",
+   "b": "IReservationReportReader",
+   "t": "assoc",
+   "via": "reader",
+   "role": "reader",
+   "mult": "1"
+  },
+  {
+   "a": "ExportReservationsExcel",
+   "b": "IReservationExcelExporter",
+   "t": "assoc",
+   "via": "exporter",
+   "role": "exporter",
+   "mult": "1"
+  },
+  {
+   "a": "ImportRoomTypesCsv",
+   "b": "IRoomTypeCsvReader",
+   "t": "assoc",
+   "via": "reader",
+   "role": "reader",
+   "mult": "1"
+  },
+  {
+   "a": "ImportRoomTypesCsv",
+   "b": "AddRoomType",
+   "t": "assoc",
+   "via": "addRoomType",
+   "role": "addRoomType",
+   "mult": "1"
+  },
+  {
+   "a": "ReservationRepository",
+   "b": "HotelDbContext",
+   "t": "assoc",
+   "via": "db",
+   "role": "db",
+   "mult": "1"
+  },
+  {
+   "a": "RoomRepository",
+   "b": "HotelDbContext",
+   "t": "assoc",
+   "via": "db",
+   "role": "db",
+   "mult": "1"
+  },
+  {
+   "a": "RoomTypeRepository",
+   "b": "HotelDbContext",
+   "t": "assoc",
+   "via": "db",
+   "role": "db",
+   "mult": "1"
+  },
+  {
+   "a": "ClientRepository",
+   "b": "HotelDbContext",
+   "t": "assoc",
+   "via": "db",
+   "role": "db",
+   "mult": "1"
+  },
+  {
+   "a": "UserRepository",
+   "b": "HotelDbContext",
+   "t": "assoc",
+   "via": "db",
+   "role": "db",
+   "mult": "1"
+  },
+  {
+   "a": "DashboardQueries",
+   "b": "HotelDbContext",
+   "t": "assoc",
+   "via": "db",
+   "role": "db",
+   "mult": "1"
+  },
+  {
+   "a": "ReservationReportReader",
+   "b": "HotelDbContext",
+   "t": "assoc",
+   "via": "db",
+   "role": "db",
+   "mult": "1"
+  },
+  {
+   "a": "EfUnitOfWork",
+   "b": "HotelDbContext",
+   "t": "assoc",
+   "via": "db",
+   "role": "db",
+   "mult": "1"
+  },
+  {
+   "a": "SmtpEmailSender",
+   "b": "SmtpSettings",
+   "t": "assoc",
+   "via": "settings",
+   "role": "settings",
+   "mult": "1"
+  },
+  {
+   "a": "SmtpEmailSender",
+   "b": "IEmailSender",
+   "t": "assoc",
+   "via": "log",
+   "role": "log",
+   "mult": "1"
+  },
+  {
+   "a": "QuestPdfVoucherGenerator",
+   "b": "QrCoderGenerator",
+   "t": "assoc",
+   "via": "qr",
+   "role": "qr",
+   "mult": "1"
+  },
+  {
+   "a": "AccountController",
+   "b": "RegisterClient",
+   "t": "assoc",
+   "via": "register",
+   "role": "register",
+   "mult": "1"
+  },
+  {
+   "a": "AccountController",
+   "b": "SignInClient",
+   "t": "assoc",
+   "via": "signIn",
+   "role": "signIn",
+   "mult": "1"
+  },
+  {
+   "a": "BookingController",
+   "b": "BookRoom",
+   "t": "assoc",
+   "via": "book",
+   "role": "book",
+   "mult": "1"
+  },
+  {
+   "a": "BookingController",
+   "b": "GetReservationForClient",
+   "t": "assoc",
+   "via": "owned",
+   "role": "owned",
+   "mult": "1"
+  },
+  {
+   "a": "BookingController",
+   "b": "GetReservationVoucher",
+   "t": "assoc",
+   "via": "voucher",
+   "role": "voucher",
+   "mult": "1"
+  },
+  {
+   "a": "BookingController",
+   "b": "ListReservationsForClient",
+   "t": "assoc",
+   "via": "mine",
+   "role": "mine",
+   "mult": "1"
+  },
+  {
+   "a": "RoomsController",
+   "b": "FindAvailableRooms",
+   "t": "assoc",
+   "via": "find",
+   "role": "find",
+   "mult": "1"
+  },
+  {
+   "a": "ReservationsViewModel",
+   "b": "ReservationStatus",
+   "t": "assoc",
+   "via": "StatusChoices",
+   "role": "StatusChoices",
+   "mult": "1"
+  },
+  {
+   "a": "ReservationsViewModel",
+   "b": "PaymentMethod",
+   "t": "assoc",
+   "via": "MethodChoices",
+   "role": "MethodChoices",
+   "mult": "1"
+  },
+  {
+   "a": "ReservationsViewModel",
+   "b": "ReservationStatus",
+   "t": "assoc",
+   "via": "StatusFilter",
+   "role": "StatusFilter",
+   "mult": "1"
+  },
+  {
+   "a": "ReservationsViewModel",
+   "b": "PaymentMethod",
+   "t": "assoc",
+   "via": "Method",
+   "role": "Method",
+   "mult": "1"
+  },
+  {
+   "a": "CatalogViewModel",
+   "b": "RoomType",
+   "t": "assoc",
+   "via": "SelectedType",
+   "role": "SelectedType",
+   "mult": "1"
+  },
+  {
+   "a": "CatalogViewModel",
+   "b": "Room",
+   "t": "assoc",
+   "via": "SelectedRoom",
+   "role": "SelectedRoom",
+   "mult": "1"
+  },
+  {
+   "a": "ClientsViewModel",
+   "b": "Client",
+   "t": "assoc",
+   "via": "Selected",
+   "role": "Selected",
+   "mult": "1"
+  },
+  {
+   "a": "DashboardViewModel",
+   "b": "DashboardStats",
+   "t": "assoc",
+   "via": "Stats",
+   "role": "Stats",
+   "mult": "1"
+  },
+  {
+   "a": "StaffViewModel",
+   "b": "UserRole",
+   "t": "assoc",
+   "via": "Roles",
+   "role": "Roles",
+   "mult": "1"
+  },
+  {
+   "a": "StaffViewModel",
+   "b": "UserRole",
+   "t": "assoc",
+   "via": "Role",
+   "role": "Role",
+   "mult": "1"
+  },
+  {
+   "a": "StaffViewModel",
+   "b": "AppUser",
+   "t": "assoc",
+   "via": "Selected",
+   "role": "Selected",
+   "mult": "1"
+  },
+  {
+   "a": "Reservation",
+   "b": "Payment",
+   "t": "comp",
+   "via": "Payments",
+   "role": "payments",
+   "mult": "0..*"
+  },
+  {
+   "a": "Reservation",
+   "b": "StayPeriod",
+   "t": "assoc",
+   "via": "Period",
+   "role": "period",
+   "mult": "1"
+  },
+  {
+   "a": "Reservation",
+   "b": "ReservationStatus",
+   "t": "assoc",
+   "via": "Status",
+   "role": "status",
+   "mult": "1"
+  },
+  {
+   "a": "Reservation",
+   "b": "ReservationCode",
+   "t": "assoc",
+   "via": "Code",
+   "role": "code",
+   "mult": "1"
+  },
+  {
+   "a": "Reservation",
+   "b": "Client",
+   "t": "assoc",
+   "via": "Client",
+   "role": "client",
+   "mult": "0..1"
+  },
+  {
+   "a": "Reservation",
+   "b": "Room",
+   "t": "assoc",
+   "via": "Room",
+   "role": "room",
+   "mult": "0..1"
+  },
+  {
+   "a": "Room",
+   "b": "RoomType",
+   "t": "assoc",
+   "via": "RoomType",
+   "role": "roomType",
+   "mult": "0..1"
+  },
+  {
+   "a": "AppUser",
+   "b": "UserRole",
+   "t": "assoc",
+   "via": "Role",
+   "role": "role",
+   "mult": "1"
+  },
+  {
+   "a": "DashboardReport",
+   "b": "DashboardStats",
+   "t": "comp",
+   "via": "Stats",
+   "role": "stats",
+   "mult": "1"
+  },
+  {
+   "a": "DashboardReport",
+   "b": "Alert",
+   "t": "comp",
+   "via": "Alerts",
+   "role": "alerts",
+   "mult": "0..*"
+  },
+  {
+   "a": "Reservation",
+   "b": "StayPricing",
+   "t": "dep",
+   "note": "prices the stay when booked"
+  },
+  {
+   "a": "Reservation",
+   "b": "ReservationLifecycle",
+   "t": "dep",
+   "note": "checks every status move"
+  },
+  {
+   "a": "Client",
+   "b": "EmailAddress",
+   "t": "dep",
+   "note": "normalizes the email"
+  },
+  {
+   "a": "AppUser",
+   "b": "EmailAddress",
+   "t": "dep",
+   "note": "normalizes the email"
+  },
+  {
+   "a": "RegisterClient",
+   "b": "PasswordPolicy",
+   "t": "dep",
+   "note": "checks the password rule"
+  },
+  {
+   "a": "CreateStaff",
+   "b": "PasswordPolicy",
+   "t": "dep",
+   "note": "checks the password rule"
+  },
+  {
+   "a": "BookRoom",
+   "b": "Reservation",
+   "t": "dep",
+   "note": "creates it with Reservation.Book"
+  },
+  {
+   "a": "BookRoom",
+   "b": "BookingConfirmationEmail",
+   "t": "dep",
+   "note": "builds the email text"
+  },
+  {
+   "a": "BookRoom",
+   "b": "InvalidBookingRequest",
+   "t": "dep",
+   "note": "refuses bad input"
+  },
+  {
+   "a": "ImportRoomTypesCsv",
+   "b": "ImportResult",
+   "t": "dep",
+   "note": "returns how the import ended"
+  },
+  {
+   "a": "ImportRoomTypesCsv",
+   "b": "AddRoomType",
+   "t": "assoc",
+   "via": "addRoomType",
+   "role": "addRoomType",
+   "mult": "1"
+  },
+  {
+   "a": "GetReservationVoucher",
+   "b": "GetReservationForClient",
+   "t": "assoc",
+   "via": "owned",
+   "role": "owned",
+   "mult": "1"
+  },
+  {
+   "a": "ReservationRepository",
+   "b": "ReservationQueries",
+   "t": "dep",
+   "note": "runs the shared query"
+  },
+  {
+   "a": "ReservationReportReader",
+   "b": "ReservationQueries",
+   "t": "dep",
+   "note": "runs the shared query"
+  },
+  {
+   "a": "QuestPdfVoucherGenerator",
+   "b": "QrCoderGenerator",
+   "t": "assoc",
+   "via": "qr",
+   "role": "qr",
+   "mult": "1"
+  },
+  {
+   "a": "SmtpEmailSender",
+   "b": "FileEmailSender",
+   "t": "dep",
+   "note": "writes the log file first"
+  },
+  {
+   "a": "SmtpEmailSender",
+   "b": "SmtpSettings",
+   "t": "assoc",
+   "via": "settings",
+   "role": "settings",
+   "mult": "1"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "FileEmailSender",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "SmtpEmailSender",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "ResendEmailSender",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "QuestPdfVoucherGenerator",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "ClosedXmlReservationExporter",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "CsvReservationExporter",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "RoomTypeCsvReader",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "Pbkdf2PasswordHasher",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "SystemClock",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "ReservationRepository",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "RoomRepository",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "RoomTypeRepository",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "ClientRepository",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "UserRepository",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "DashboardQueries",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "ReservationReportReader",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "EfUnitOfWork",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "DependencyInjection",
+   "b": "DatabaseInitializer",
+   "t": "dep",
+   "note": "plugs it into its port"
+  },
+  {
+   "a": "HotelDbContext",
+   "b": "Reservation",
+   "t": "dep",
+   "note": "maps it to a table"
+  }
+ ],
+ "modules": [
+  {
+   "id": "reservations",
+   "name": "Reservations",
+   "purpose": "Booking a stay, moving it through its lifecycle and taking payments.",
+   "members": [
+    "Reservation",
+    "Payment",
+    "ReservationCode",
+    "StayPeriod",
+    "ReservationStatus",
+    "PaymentMethod",
+    "ReservationLifecycle",
+    "ReservationQuery",
+    "StayPricing",
+    "InvalidBookingRequest",
+    "ReservationRuleViolation",
+    "IReservationRepository",
+    "ReservationRepository",
+    "ReservationQueries",
+    "FindAvailableRooms",
+    "BookRoom",
+    "CancelReservation",
+    "ChangeReservationStatus",
+    "RecordPayment",
+    "SearchReservations",
+    "GetReservationForClient",
+    "ListReservationsForClient",
+    "GetReservationVoucher",
+    "BookingConfirmationEmail",
+    "BookingController",
+    "RoomsController",
+    "ReservationsViewModel",
+    "IUnitOfWork",
+    "IClock",
+    "HotelDbContext"
+   ],
+   "parts": [
+    {
+     "id": "rules",
+     "name": "The reservation and its rules",
+     "members": [
+      "Reservation",
+      "Payment",
+      "ReservationCode",
+      "StayPeriod",
+      "ReservationStatus",
+      "PaymentMethod",
+      "ReservationLifecycle",
+      "StayPricing",
+      "InvalidBookingRequest",
+      "ReservationRuleViolation"
+     ]
+    },
+    {
+     "id": "booking",
+     "name": "Booking a room",
+     "members": [
+      "FindAvailableRooms",
+      "BookRoom",
+      "BookingConfirmationEmail",
+      "IReservationRepository",
+      "IUnitOfWork",
+      "IClock",
+      "BookingController",
+      "RoomsController"
+     ]
+    },
+    {
+     "id": "back",
+     "name": "Back office: status and payments",
+     "members": [
+      "SearchReservations",
+      "ChangeReservationStatus",
+      "CancelReservation",
+      "RecordPayment",
+      "ReservationQuery",
+      "ReservationsViewModel"
+     ]
+    },
+    {
+     "id": "guest",
+     "name": "Guest views",
+     "members": [
+      "GetReservationForClient",
+      "ListReservationsForClient",
+      "GetReservationVoucher",
+      "BookingController"
+     ]
+    },
+    {
+     "id": "store",
+     "name": "Storage",
+     "members": [
+      "IReservationRepository",
+      "ReservationRepository",
+      "ReservationQueries",
+      "HotelDbContext"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "inventory",
+   "name": "Inventory",
+   "purpose": "Rooms and room types: what the hotel sells and for how much.",
+   "members": [
+    "Room",
+    "RoomType",
+    "IRoomRepository",
+    "IRoomTypeRepository",
+    "RoomRepository",
+    "RoomTypeRepository",
+    "ListRoomTypes",
+    "ListRooms",
+    "AddRoomType",
+    "ChangeRoomTypePrice",
+    "AddRoom",
+    "SetRoomActive",
+    "CatalogViewModel",
+    "InvalidRequest",
+    "RuleViolation"
+   ],
+   "parts": [
+    {
+     "id": "rules",
+     "name": "Room and room type",
+     "members": [
+      "Room",
+      "RoomType",
+      "InvalidRequest",
+      "RuleViolation"
+     ]
+    },
+    {
+     "id": "ops",
+     "name": "Use cases and screen",
+     "members": [
+      "ListRoomTypes",
+      "ListRooms",
+      "AddRoomType",
+      "ChangeRoomTypePrice",
+      "AddRoom",
+      "SetRoomActive",
+      "CatalogViewModel"
+     ]
+    },
+    {
+     "id": "store",
+     "name": "Storage",
+     "members": [
+      "IRoomRepository",
+      "IRoomTypeRepository",
+      "RoomRepository",
+      "RoomTypeRepository"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clients",
+   "name": "Clients",
+   "purpose": "Guests: sign-up, sign-in and the back-office client list.",
+   "members": [
+    "Client",
+    "EmailAddress",
+    "PasswordPolicy",
+    "IClientRepository",
+    "ClientRepository",
+    "IPasswordHasher",
+    "Pbkdf2PasswordHasher",
+    "RegisterClient",
+    "SignInClient",
+    "CreateClient",
+    "UpdateClient",
+    "DeleteClient",
+    "SearchClients",
+    "AccountController",
+    "ClientsViewModel"
+   ],
+   "parts": [
+    {
+     "id": "rules",
+     "name": "Client and its rules",
+     "members": [
+      "Client",
+      "EmailAddress",
+      "PasswordPolicy"
+     ]
+    },
+    {
+     "id": "ops",
+     "name": "Use cases and screens",
+     "members": [
+      "RegisterClient",
+      "SignInClient",
+      "CreateClient",
+      "UpdateClient",
+      "DeleteClient",
+      "SearchClients",
+      "AccountController",
+      "ClientsViewModel"
+     ]
+    },
+    {
+     "id": "store",
+     "name": "Storage and hashing",
+     "members": [
+      "IClientRepository",
+      "ClientRepository",
+      "IPasswordHasher",
+      "Pbkdf2PasswordHasher"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "staff",
+   "name": "Staff",
+   "purpose": "Back-office accounts and roles.",
+   "members": [
+    "AppUser",
+    "UserRole",
+    "EmailAddress",
+    "PasswordPolicy",
+    "IUserRepository",
+    "UserRepository",
+    "IPasswordHasher",
+    "Pbkdf2PasswordHasher",
+    "CreateStaff",
+    "SignInStaff",
+    "SearchStaff",
+    "DeleteStaff",
+    "StaffViewModel",
+    "LoginViewModel"
+   ],
+   "parts": [
+    {
+     "id": "rules",
+     "name": "Account and role",
+     "members": [
+      "AppUser",
+      "UserRole",
+      "EmailAddress",
+      "PasswordPolicy"
+     ]
+    },
+    {
+     "id": "ops",
+     "name": "Use cases and screens",
+     "members": [
+      "CreateStaff",
+      "SignInStaff",
+      "SearchStaff",
+      "DeleteStaff",
+      "StaffViewModel",
+      "LoginViewModel"
+     ]
+    },
+    {
+     "id": "store",
+     "name": "Storage and hashing",
+     "members": [
+      "IUserRepository",
+      "UserRepository",
+      "IPasswordHasher",
+      "Pbkdf2PasswordHasher"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reporting",
+   "name": "Reporting",
+   "purpose": "The dashboard, the CSV and Excel exports, and the room type CSV import.",
+   "members": [
+    "DashboardStats",
+    "DashboardReport",
+    "Alert",
+    "StaySummary",
+    "ReservationReportLine",
+    "IDashboardQueries",
+    "IReservationReportReader",
+    "DashboardQueries",
+    "ReservationReportReader",
+    "ReservationQueries",
+    "IReservationCsvExporter",
+    "IReservationExcelExporter",
+    "IRoomTypeCsvReader",
+    "CsvReservationExporter",
+    "ClosedXmlReservationExporter",
+    "RoomTypeCsvReader",
+    "ImportResult",
+    "AddRoomType",
+    "BuildDashboard",
+    "ExportReservationsCsv",
+    "ExportReservationsExcel",
+    "ImportRoomTypesCsv",
+    "DashboardViewModel"
+   ],
+   "parts": [
+    {
+     "id": "dash",
+     "name": "Dashboard",
+     "members": [
+      "BuildDashboard",
+      "DashboardStats",
+      "DashboardReport",
+      "Alert",
+      "StaySummary",
+      "IDashboardQueries",
+      "DashboardQueries",
+      "DashboardViewModel"
+     ]
+    },
+    {
+     "id": "export",
+     "name": "Exports",
+     "members": [
+      "ExportReservationsCsv",
+      "ExportReservationsExcel",
+      "ReservationReportLine",
+      "IReservationReportReader",
+      "ReservationReportReader",
+      "IReservationCsvExporter",
+      "IReservationExcelExporter",
+      "CsvReservationExporter",
+      "ClosedXmlReservationExporter"
+     ]
+    },
+    {
+     "id": "import",
+     "name": "CSV import",
+     "members": [
+      "ImportRoomTypesCsv",
+      "ImportResult",
+      "IRoomTypeCsvReader",
+      "RoomTypeCsvReader",
+      "AddRoomType"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "messages",
+   "name": "Email and documents",
+   "purpose": "The confirmation email and the PDF voucher with its QR code.",
+   "members": [
+    "IEmailSender",
+    "EmailAttachment",
+    "FileEmailSender",
+    "SmtpEmailSender",
+    "ResendEmailSender",
+    "SmtpSettings",
+    "ResendSettings",
+    "IVoucherGenerator",
+    "QuestPdfVoucherGenerator",
+    "QrCoderGenerator",
+    "BookingConfirmationEmail"
+   ],
+   "parts": [
+    {
+     "id": "email",
+     "name": "Email channels",
+     "members": [
+      "IEmailSender",
+      "EmailAttachment",
+      "FileEmailSender",
+      "SmtpEmailSender",
+      "ResendEmailSender",
+      "SmtpSettings",
+      "ResendSettings"
+     ]
+    },
+    {
+     "id": "pdf",
+     "name": "PDF voucher",
+     "members": [
+      "IVoucherGenerator",
+      "QuestPdfVoucherGenerator",
+      "QrCoderGenerator",
+      "BookingConfirmationEmail"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wiring",
+   "name": "Wiring and shared kernel",
+   "purpose": "The composition root, the database setup and the shared errors and paging.",
+   "members": [
+    "DependencyInjection",
+    "HotelDbContext",
+    "IUnitOfWork",
+    "EfUnitOfWork",
+    "IDatabaseInitializer",
+    "DatabaseInitializer",
+    "IClock",
+    "SystemClock",
+    "Page",
+    "InvalidRequest",
+    "RuleViolation",
+    "ScopeRunner",
+    "HomeController"
+   ],
+   "parts": [
+    {
+     "id": "root",
+     "name": "Composition root",
+     "members": [
+      "DependencyInjection",
+      "IClock",
+      "SystemClock"
+     ]
+    },
+    {
+     "id": "db",
+     "name": "Database setup",
+     "members": [
+      "HotelDbContext",
+      "IUnitOfWork",
+      "EfUnitOfWork",
+      "IDatabaseInitializer",
+      "DatabaseInitializer"
+     ]
+    },
+    {
+     "id": "kernel",
+     "name": "Shared kernel",
+     "members": [
+      "Page",
+      "InvalidRequest",
+      "RuleViolation",
+      "ScopeRunner",
+      "HomeController"
+     ]
+    }
+   ]
+  }
+ ],
+ "rootOps": {
+  "wiring": [
+   "AddHotel"
+  ]
+ }
+}
