@@ -1,4 +1,4 @@
-using Hotel.Infrastructure;
+using Hotel.Infrastructure.Email;
 using Xunit;
 
 [Collection("Env")]

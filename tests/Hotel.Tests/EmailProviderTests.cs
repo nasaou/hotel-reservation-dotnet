@@ -1,5 +1,7 @@
-using Hotel.Application.Abstractions;
-using Hotel.Infrastructure;
+using Hotel.Domain.Ports.Platform;
+using Hotel.Infrastructure.Composition;
+using Hotel.Infrastructure.Email;
+using Hotel.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

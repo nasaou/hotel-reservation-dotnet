@@ -1,0 +1,2713 @@
+{
+ "Hotel.Domain/Errors.cs": {
+  "classes": [
+   {
+    "name": "InvalidRequest",
+    "bases": [
+     "ArgumentException(message)"
+    ],
+    "deco": [],
+    "fields": [
+     "message: string"
+    ],
+    "methods": [],
+    "init": [
+     "message: string"
+    ],
+    "doc": "The request is malformed: a missing name, an email without an @, a stay that cannot exist"
+   },
+   {
+    "name": "RuleViolation",
+    "bases": [
+     "InvalidOperationException(message)"
+    ],
+    "deco": [],
+    "fields": [
+     "message: string"
+    ],
+    "methods": [],
+    "init": [
+     "message: string"
+    ],
+    "doc": "The request is well formed but a rule refuses it: the room type already exists, the last administrator cannot be deleted, the room is taken."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Page.cs": {
+  "classes": [
+   {
+    "name": "Page",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Items: IReadOnlyList<T>",
+     "Total: int",
+     "PageNumber: int",
+     "PageSize: int",
+     "TotalPages: int"
+    ],
+    "methods": [],
+    "init": [
+     "Items: IReadOnlyList<T>",
+     "Total: int",
+     "PageNumber: int",
+     "PageSize: int"
+    ],
+    "doc": "One page of a list plus the total count, so a screen can say \"page 2 of 7\" without asking for every row"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Services/EmailAddress.cs": {
+  "classes": [
+   {
+    "name": "EmailAddress",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Normalize(value: string?) -> string",
+     "LooksValid(value: string?) -> bool"
+    ],
+    "init": [],
+    "doc": "An email address as this app stores it: trimmed, lower case, and with an @ in it."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Services/PasswordPolicy.cs": {
+  "classes": [
+   {
+    "name": "PasswordPolicy",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "MinimumLength: int"
+    ],
+    "methods": [
+     "EnsureAcceptable(password: string?) -> void"
+    ],
+    "init": [],
+    "doc": "The password rule, in one place, because the client sign-up and the staff form both need it"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Services/StayPricing.cs": {
+  "classes": [
+   {
+    "name": "StayPricing",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "PriceFor(pricePerNight: decimal, period: StayPeriod) -> decimal"
+    ],
+    "init": [],
+    "doc": "What a stay costs"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Documents/IReservationCsvExporter.cs": {
+  "classes": [
+   {
+    "name": "IReservationCsvExporter",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Export(lines: IEnumerable<ReservationReportLine>) -> string"
+    ],
+    "init": [],
+    "doc": "Writes export rows as CSV text"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Documents/IReservationExcelExporter.cs": {
+  "classes": [
+   {
+    "name": "IReservationExcelExporter",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Export(lines: IEnumerable<ReservationReportLine>) -> byte"
+    ],
+    "init": [],
+    "doc": "Reservations to an Excel workbook, through a port so the use case never names a library."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Documents/IRoomTypeCsvReader.cs": {
+  "classes": [
+   {
+    "name": "CsvRoomTypeRow",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Line: int",
+     "Name: string",
+     "Description: string",
+     "Price: decimal",
+     "Capacity: int"
+    ],
+    "methods": [],
+    "init": [
+     "Line: int",
+     "Name: string",
+     "Description: string",
+     "Price: decimal",
+     "Capacity: int"
+    ],
+    "doc": "One good row of a room type CSV file, with the line it came from."
+   },
+   {
+    "name": "CsvRoomTypeFile",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Rows: IReadOnlyList<CsvRoomTypeRow>",
+     "Errors: IReadOnlyList<string>"
+    ],
+    "methods": [],
+    "init": [
+     "Rows: IReadOnlyList<CsvRoomTypeRow>",
+     "Errors: IReadOnlyList<string>"
+    ],
+    "doc": "What a room type CSV file contained: the rows that parsed, and the lines that did not."
+   },
+   {
+    "name": "IRoomTypeCsvReader",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Read(csv: string) -> CsvRoomTypeFile"
+    ],
+    "init": [],
+    "doc": "Reads the room type CSV format"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Documents/IVoucherGenerator.cs": {
+  "classes": [
+   {
+    "name": "IVoucherGenerator",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "GeneratePdf(reservation: Reservation, guestName: string, roomLabel: string) -> byte"
+    ],
+    "init": [],
+    "doc": "The booking voucher as a PDF"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Persistence/IClientRepository.cs": {
+  "classes": [
+   {
+    "name": "IClientRepository",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "GetByEmailAsync(email: string, ct: CancellationToken) -> Task<Client?>",
+     "GetByIdAsync(id: int, ct: CancellationToken) -> Task<Client?>",
+     "AddAsync(client: Client, ct: CancellationToken) -> Task",
+     "Remove(client: Client) -> void",
+     "HasReservationsAsync(clientId: int, ct: CancellationToken) -> Task<bool>",
+     "SearchAsync(text: string?, page: int, pageSize: int, ct: CancellationToken) -> Task<Page<Client>>"
+    ],
+    "init": [],
+    "doc": "The only way in and out of the clients table."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Persistence/IDashboardQueries.cs": {
+  "classes": [
+   {
+    "name": "IDashboardQueries",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "CountRoomsAsync(active: bool, ct: CancellationToken) -> Task<int>",
+     "StaysOverlappingAsync(period: StayPeriod, ct: CancellationToken) -> Task<List<StaySummary>>",
+     "StaysWithStatusAsync(status: ReservationStatus, ct: CancellationToken) -> Task<List<StaySummary>>",
+     "AllStaysAsync(ct: CancellationToken) -> Task<List<StaySummary>>",
+     "RevenueSinceAsync(sinceUtc: DateTime, ct: CancellationToken) -> Task<decimal>"
+    ],
+    "init": [],
+    "doc": "The read side of the dashboard"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Persistence/IDatabaseInitializer.cs": {
+  "classes": [
+   {
+    "name": "IDatabaseInitializer",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Initialize() -> void"
+    ],
+    "init": [],
+    "doc": "Creates the schema and the demo data on first run"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Persistence/IReservationReportReader.cs": {
+  "classes": [
+   {
+    "name": "IReservationReportReader",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "LinesAsync(query: ReservationQuery, ct: CancellationToken) -> Task<IReadOnlyList<ReservationReportLine>>"
+    ],
+    "init": [],
+    "doc": "Reservations as export rows"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Persistence/IReservationRepository.cs": {
+  "classes": [
+   {
+    "name": "IReservationRepository",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "AddAsync(reservation: Reservation, ct: CancellationToken) -> Task",
+     "GetAsync(id: int, ct: CancellationToken) -> Task<Reservation?>",
+     "ListByClientAsync(clientId: int, ct: CancellationToken) -> Task<List<Reservation>>",
+     "GetBusyRoomIdsAsync(period: StayPeriod, ct: CancellationToken) -> Task<List<int>>",
+     "SearchAsync(query: ReservationQuery, page: int, pageSize: int, ct: CancellationToken) -> Task<Page<Reservation>>",
+     "ListAsync(query: ReservationQuery, ct: CancellationToken) -> Task<List<Reservation>>",
+     "ListOverlappingAsync(period: StayPeriod, ct: CancellationToken) -> Task<List<Reservation>>"
+    ],
+    "init": [],
+    "doc": "The only way in and out of the reservations table"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Persistence/IRoomRepository.cs": {
+  "classes": [
+   {
+    "name": "IRoomRepository",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "GetByIdAsync(id: int, ct: CancellationToken) -> Task<Room?>",
+     "GetByNumberAsync(number: string, ct: CancellationToken) -> Task<Room?>",
+     "ListAllAsync(ct: CancellationToken) -> Task<List<Room>>",
+     "SearchActiveAsync(roomTypeId: int?, minCapacity: int, excludeRoomIds: IReadOnlyCollection<int>, ct: CancellationToken) -> Task<List<Room>>",
+     "AddAsync(room: Room, ct: CancellationToken) -> Task"
+    ],
+    "init": [],
+    "doc": "One port per aggregate: every room read and write the use cases need lives here, including the availability query the booking flow runs (active rooms, right capacity, not taken)."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Persistence/IRoomTypeRepository.cs": {
+  "classes": [
+   {
+    "name": "IRoomTypeRepository",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "ListAsync(ct: CancellationToken) -> Task<List<RoomType>>",
+     "GetByIdAsync(id: int, ct: CancellationToken) -> Task<RoomType?>",
+     "GetByNameAsync(name: string, ct: CancellationToken) -> Task<RoomType?>",
+     "AddAsync(type: RoomType, ct: CancellationToken) -> Task"
+    ],
+    "init": [],
+    "doc": "One port per aggregate: every room type read and write the use cases need lives here, so there is exactly one adapter for the room types table."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Persistence/IUnitOfWork.cs": {
+  "classes": [
+   {
+    "name": "IUnitOfWork",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "SaveChangesAsync(ct: CancellationToken) -> Task"
+    ],
+    "init": [],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Persistence/IUserRepository.cs": {
+  "classes": [
+   {
+    "name": "IUserRepository",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "GetByEmailAsync(email: string, ct: CancellationToken) -> Task<AppUser?>",
+     "GetByIdAsync(id: int, ct: CancellationToken) -> Task<AppUser?>",
+     "AddAsync(user: AppUser, ct: CancellationToken) -> Task",
+     "Remove(user: AppUser) -> void",
+     "CountAdminsAsync(ct: CancellationToken) -> Task<int>",
+     "SearchAsync(text: string?, page: int, pageSize: int, ct: CancellationToken) -> Task<Page<AppUser>>"
+    ],
+    "init": [],
+    "doc": "The only way in and out of the staff table"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Platform/IClock.cs": {
+  "classes": [
+   {
+    "name": "IClock",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "UtcNow: DateTime"
+    ],
+    "methods": [],
+    "init": [],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Platform/IEmailSender.cs": {
+  "classes": [
+   {
+    "name": "EmailAttachment",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "FileName: string",
+     "Content: byte[]",
+     "ContentType: string"
+    ],
+    "methods": [],
+    "init": [
+     "FileName: string",
+     "Content: byte[]",
+     "ContentType: string"
+    ],
+    "doc": "A file sent along with an email (for example the PDF voucher)."
+   },
+   {
+    "name": "IEmailSender",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "SendAsync(to: string, subject: string, body: string, ct: CancellationToken, attachments: IReadOnlyList<EmailAttachment>?) -> Task"
+    ],
+    "init": [],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Ports/Platform/IPasswordHasher.cs": {
+  "classes": [
+   {
+    "name": "IPasswordHasher",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Hash(password: string) -> string",
+     "Verify(password: string, hash: string) -> bool"
+    ],
+    "init": [],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Clients/Client.cs": {
+  "classes": [
+   {
+    "name": "Client",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Id: int",
+     "Email: string",
+     "FullName: string",
+     "Phone: string",
+     "PasswordHash: string"
+    ],
+    "methods": [
+     "UpdateContact(fullName: string, phone: string) -> void",
+     "ToString() -> string"
+    ],
+    "init": [
+     "email: string",
+     "fullName: string",
+     "phone: string",
+     "passwordHash: string"
+    ],
+    "doc": "A front-office customer"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Reporting/Reports.cs": {
+  "classes": [
+   {
+    "name": "DashboardStats",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "ActiveRooms: int",
+     "OccupiedTonight: int",
+     "OccupancyRate: double",
+     "ArrivalsToday: int",
+     "DeparturesToday: int",
+     "RevenueLast30Days: decimal",
+     "ByStatus: IReadOnlyDictionary<ReservationStatus, int>"
+    ],
+    "methods": [],
+    "init": [
+     "ActiveRooms: int",
+     "OccupiedTonight: int",
+     "OccupancyRate: double",
+     "ArrivalsToday: int",
+     "DeparturesToday: int",
+     "RevenueLast30Days: decimal",
+     "ByStatus: IReadOnlyDictionary<ReservationStatus, int>"
+    ],
+    "doc": "The numbers the back-office dashboard shows for today."
+   },
+   {
+    "name": "Alert",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Level: string",
+     "Message: string"
+    ],
+    "methods": [],
+    "init": [
+     "Level: string",
+     "Message: string"
+    ],
+    "doc": "One line the back office should look at, with a level the screen turns into a colour."
+   },
+   {
+    "name": "DashboardReport",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Stats: DashboardStats",
+     "Alerts: IReadOnlyList<Alert>"
+    ],
+    "methods": [],
+    "init": [
+     "Stats: DashboardStats",
+     "Alerts: IReadOnlyList<Alert>"
+    ],
+    "doc": ""
+   },
+   {
+    "name": "StaySummary",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Code: string",
+     "Status: ReservationStatus",
+     "CheckIn: DateOnly",
+     "CheckOut: DateOnly",
+     "AmountPaid: decimal"
+    ],
+    "methods": [],
+    "init": [
+     "Code: string",
+     "Status: ReservationStatus",
+     "CheckIn: DateOnly",
+     "CheckOut: DateOnly",
+     "AmountPaid: decimal"
+    ],
+    "doc": "Just enough of a stay to count it: the dashboard never needs the guest or the room."
+   },
+   {
+    "name": "ReservationReportLine",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Code: string",
+     "ClientName: string",
+     "ClientEmail: string",
+     "RoomNumber: string",
+     "CheckIn: DateOnly",
+     "CheckOut: DateOnly",
+     "Nights: int",
+     "Total: decimal",
+     "Paid: decimal",
+     "Status: ReservationStatus"
+    ],
+    "methods": [],
+    "init": [
+     "Code: string",
+     "ClientName: string",
+     "ClientEmail: string",
+     "RoomNumber: string",
+     "CheckIn: DateOnly",
+     "CheckOut: DateOnly",
+     "Nights: int",
+     "Total: decimal",
+     "Paid: decimal",
+     "Status: ReservationStatus"
+    ],
+    "doc": "One row of the reservation export, flat and free of entities."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Staff/AppUser.cs": {
+  "classes": [
+   {
+    "name": "UserRole",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Admin",
+     "Employee"
+    ],
+    "methods": [],
+    "init": [],
+    "doc": ""
+   },
+   {
+    "name": "AppUser",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Id: int",
+     "Email: string",
+     "FullName: string",
+     "PasswordHash: string",
+     "Role: UserRole",
+     "IsAdmin: bool"
+    ],
+    "methods": [
+     "Create(email: string, fullName: string, passwordHash: string, role: UserRole) -> AppUser",
+     "ToString() -> string"
+    ],
+    "init": [
+     "email: string",
+     "fullName: string",
+     "passwordHash: string",
+     "role: UserRole"
+    ],
+    "doc": "A back-office account"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Inventory/Room.cs": {
+  "classes": [
+   {
+    "name": "Room",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Id: int",
+     "Number: string",
+     "RoomTypeId: int",
+     "RoomType: RoomType?",
+     "IsActive: bool"
+    ],
+    "methods": [
+     "Create(number: string, roomTypeId: int) -> Room",
+     "TakeOutOfService() -> void",
+     "PutBackInService() -> void"
+    ],
+    "init": [
+     "number: string",
+     "roomTypeId: int"
+    ],
+    "doc": "A physical room"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Inventory/RoomType.cs": {
+  "classes": [
+   {
+    "name": "RoomType",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Id: int",
+     "Name: string",
+     "Description: string",
+     "PricePerNight: decimal",
+     "Capacity: int",
+     "ImagePath: string?"
+    ],
+    "methods": [
+     "Create(name: string, description: string, pricePerNight: decimal, capacity: int, imagePath: string?) -> RoomType",
+     "ChangePrice(pricePerNight: decimal) -> void"
+    ],
+    "init": [
+     "name: string",
+     "description: string",
+     "pricePerNight: decimal",
+     "capacity: int",
+     "imagePath: string?"
+    ],
+    "doc": "A room type: what a room is, what it costs a night, how many guests it takes"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Reservations/Payment.cs": {
+  "classes": [
+   {
+    "name": "Payment",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Id: int",
+     "ReservationId: int",
+     "Amount: decimal",
+     "Method: PaymentMethod",
+     "PaidAtUtc: DateTime"
+    ],
+    "methods": [],
+    "init": [
+     "amount: decimal",
+     "method: PaymentMethod",
+     "paidAtUtc: DateTime"
+    ],
+    "doc": "Money received for a stay"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Reservations/Reservation.cs": {
+  "classes": [
+   {
+    "name": "Reservation",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Id: int",
+     "Code: ReservationCode",
+     "ClientId: int",
+     "Client: Client?",
+     "RoomId: int",
+     "Room: Room?",
+     "Period: StayPeriod",
+     "TotalPrice: decimal",
+     "Status: ReservationStatus",
+     "CreatedAtUtc: DateTime",
+     "Payments: IReadOnlyList<Payment>",
+     "CheckIn: DateOnly",
+     "CheckOut: DateOnly",
+     "Nights: int",
+     "AmountPaid: decimal",
+     "Balance: decimal"
+    ],
+    "methods": [
+     "Book(clientId: int, roomId: int, period: StayPeriod, nightlyRate: decimal, nowUtc: DateTime) -> Reservation",
+     "MoveTo(next: ReservationStatus) -> void",
+     "Confirm() -> void",
+     "MarkCheckedIn() -> void",
+     "MarkCheckedOut() -> void",
+     "Cancel() -> void",
+     "AddPayment(amount: decimal, method: PaymentMethod, nowUtc: DateTime) -> Payment",
+     "ToString() -> string"
+    ],
+    "init": [
+     "code: ReservationCode",
+     "clientId: int",
+     "roomId: int",
+     "period: StayPeriod",
+     "totalPrice: decimal",
+     "status: ReservationStatus",
+     "createdAtUtc: DateTime"
+    ],
+    "doc": "The reservation aggregate root"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Reservations/ReservationCode.cs": {
+  "classes": [
+   {
+    "name": "ReservationCode",
+    "bases": [
+     "IEquatable<ReservationCode>"
+    ],
+    "deco": [],
+    "fields": [
+     "Prefix: string",
+     "Value: string"
+    ],
+    "methods": [
+     "New() -> ReservationCode",
+     "From(value: string) -> ReservationCode",
+     "LooksValid(value: string?) -> bool",
+     "Equals(other: ReservationCode?) -> bool",
+     "Equals(obj: object?) -> bool",
+     "GetHashCode() -> int",
+     "ToString() -> string"
+    ],
+    "init": [
+     "value: string"
+    ],
+    "doc": "The code a guest quotes at reception"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Reservations/ReservationErrors.cs": {
+  "classes": [
+   {
+    "name": "InvalidBookingRequest",
+    "bases": [
+     "InvalidRequest(message)"
+    ],
+    "deco": [],
+    "fields": [
+     "message: string"
+    ],
+    "methods": [],
+    "init": [
+     "message: string"
+    ],
+    "doc": "A request that cannot even be attempted: bad dates, an amount that is not a payment"
+   },
+   {
+    "name": "ReservationRuleViolation",
+    "bases": [
+     "RuleViolation(message)"
+    ],
+    "deco": [],
+    "fields": [
+     "message: string"
+    ],
+    "methods": [],
+    "init": [
+     "message: string"
+    ],
+    "doc": "The request is well formed but the rules refuse it: the room is taken, the stay already started, the payment is more than what is left to pay."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Reservations/ReservationQuery.cs": {
+  "classes": [
+   {
+    "name": "ReservationQuery",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Text: string?",
+     "Status: ReservationStatus?",
+     "From: DateOnly?",
+     "To: DateOnly?",
+     "SortBy: string",
+     "Descending: bool"
+    ],
+    "methods": [],
+    "init": [
+     "Text: string?",
+     "Status: ReservationStatus?",
+     "From: DateOnly?",
+     "To: DateOnly?",
+     "SortBy: string",
+     "Descending: bool"
+    ],
+    "doc": "What a back-office screen asks for: a text filter, a status, a date window, a sort"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Reservations/ReservationStatus.cs": {
+  "classes": [
+   {
+    "name": "ReservationStatus",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Pending",
+     "Confirmed",
+     "CheckedIn",
+     "CheckedOut",
+     "Cancelled"
+    ],
+    "methods": [],
+    "init": [],
+    "doc": ""
+   },
+   {
+    "name": "PaymentMethod",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Cash",
+     "Card",
+     "Transfer"
+    ],
+    "methods": [],
+    "init": [],
+    "doc": ""
+   },
+   {
+    "name": "ReservationLifecycle",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "CanMove(from: ReservationStatus, to: ReservationStatus) -> bool",
+     "Next(from: ReservationStatus) -> IReadOnlyList<ReservationStatus>"
+    ],
+    "init": [],
+    "doc": "The only legal moves for a reservation"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Domain/Models/Reservations/StayPeriod.cs": {
+  "classes": [
+   {
+    "name": "StayPeriod",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "CheckIn: DateOnly",
+     "CheckOut: DateOnly",
+     "Nights: int"
+    ],
+    "methods": [
+     "Create(checkIn: DateOnly, checkOut: DateOnly) -> StayPeriod",
+     "FromStorage(checkIn: DateOnly, checkOut: DateOnly) -> StayPeriod",
+     "Overlaps(other: StayPeriod) -> bool",
+     "StartsBefore(date: DateOnly) -> bool",
+     "EndsAfter(date: DateOnly) -> bool",
+     "ToString() -> string"
+    ],
+    "init": [
+     "checkIn: DateOnly",
+     "checkOut: DateOnly"
+    ],
+    "doc": "A stay: the two dates that bound it, the number of nights, and the one place the overlap rule is written"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Time/SystemClock.cs": {
+  "classes": [
+   {
+    "name": "SystemClock",
+    "bases": [
+     "IClock"
+    ],
+    "deco": [],
+    "fields": [
+     "UtcNow: DateTime"
+    ],
+    "methods": [],
+    "init": [],
+    "doc": "ADAPTER for : the real wall clock"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Security/Pbkdf2PasswordHasher.cs": {
+  "classes": [
+   {
+    "name": "Pbkdf2PasswordHasher",
+    "bases": [
+     "IPasswordHasher"
+    ],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Hash(password: string) -> string",
+     "Verify(password: string, stored: string) -> bool"
+    ],
+    "init": [],
+    "doc": "ADAPTER for : PBKDF2-SHA256 with a random salt per password"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Documents/ClosedXmlReservationExporter.cs": {
+  "classes": [
+   {
+    "name": "ClosedXmlReservationExporter",
+    "bases": [
+     "IReservationExcelExporter"
+    ],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Export(lines: IEnumerable<ReservationReportLine>) -> byte"
+    ],
+    "init": [],
+    "doc": "The Excel writer: the same columns as the CSV, built with ClosedXML."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Documents/CsvReservationExporter.cs": {
+  "classes": [
+   {
+    "name": "CsvReservationExporter",
+    "bases": [
+     "IReservationCsvExporter"
+    ],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Export(lines: IEnumerable<ReservationReportLine>) -> string"
+    ],
+    "init": [],
+    "doc": "The CSV writer"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Documents/QrCoderGenerator.cs": {
+  "classes": [
+   {
+    "name": "QrCoderGenerator",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "GeneratePng(content: string) -> byte"
+    ],
+    "init": [],
+    "doc": "QR encoding with the QRCoder library"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Documents/QuestPdfVoucherGenerator.cs": {
+  "classes": [
+   {
+    "name": "QuestPdfVoucherGenerator",
+    "bases": [
+     "IVoucherGenerator"
+    ],
+    "deco": [],
+    "fields": [
+     "qr: QrCoderGenerator"
+    ],
+    "methods": [
+     "GeneratePdf(r: Reservation, guestName: string, roomLabel: string) -> byte"
+    ],
+    "init": [
+     "qr: QrCoderGenerator"
+    ],
+    "doc": "Booking voucher as a PDF with the reservation code encoded in a QR code."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Documents/RoomTypeCsvReader.cs": {
+  "classes": [
+   {
+    "name": "RoomTypeCsvReader",
+    "bases": [
+     "IRoomTypeCsvReader"
+    ],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Read(csv: string) -> CsvRoomTypeFile"
+    ],
+    "init": [],
+    "doc": "The room type CSV format: name,description,price,capacity, with the first line optionally a header"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/DatabaseInitializer.cs": {
+  "classes": [
+   {
+    "name": "DatabaseInitializer",
+    "bases": [
+     "IDatabaseInitializer"
+    ],
+    "deco": [],
+    "fields": [
+     "services: IServiceProvider"
+    ],
+    "methods": [
+     "Initialize() -> void"
+    ],
+    "init": [
+     "services: IServiceProvider"
+    ],
+    "doc": "The seeding the two screens used to do themselves, behind a port so they never touch a DbContext"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/DbSeeder.cs": {
+  "classes": [
+   {
+    "name": "DbSeeder",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "EnsureCreatedAndSeed(db: HotelDbContext, hasher: IPasswordHasher) -> void"
+    ],
+    "init": [],
+    "doc": "Creates the SQLite file and demo rooms on first run."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/EfUnitOfWork.cs": {
+  "classes": [
+   {
+    "name": "EfUnitOfWork",
+    "bases": [
+     "IUnitOfWork"
+    ],
+    "deco": [],
+    "fields": [
+     "db: HotelDbContext"
+    ],
+    "methods": [
+     "SaveChangesAsync(ct: CancellationToken) -> Task"
+    ],
+    "init": [
+     "db: HotelDbContext"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/HotelDbContext.cs": {
+  "classes": [
+   {
+    "name": "HotelDbContext",
+    "bases": [
+     "DbContext"
+    ],
+    "deco": [],
+    "fields": [
+     "Users: DbSet<AppUser>",
+     "Clients: DbSet<Client>",
+     "RoomTypes: DbSet<RoomType>",
+     "Rooms: DbSet<Room>",
+     "Reservations: DbSet<Reservation>",
+     "Payments: DbSet<Payment>"
+    ],
+    "methods": [
+     "OnModelCreating(b: ModelBuilder) -> void"
+    ],
+    "init": [
+     "DbContextOptions<HotelDbContext> options) : base(options: "
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/Repositories/ClientRepository.cs": {
+  "classes": [
+   {
+    "name": "ClientRepository",
+    "bases": [
+     "IClientRepository"
+    ],
+    "deco": [],
+    "fields": [
+     "db: HotelDbContext"
+    ],
+    "methods": [
+     "GetByEmailAsync(email: string, ct: CancellationToken) -> Task<Client?>",
+     "GetByIdAsync(id: int, ct: CancellationToken) -> Task<Client?>",
+     "async AddAsync(client: Client, ct: CancellationToken) -> Task",
+     "Remove(client: Client) -> void",
+     "HasReservationsAsync(clientId: int, ct: CancellationToken) -> Task<bool>",
+     "SearchAsync(text: string?, page: int, pageSize: int, ct: CancellationToken) -> Task<Page<Client>>"
+    ],
+    "init": [
+     "db: HotelDbContext"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/Repositories/ReservationRepository.cs": {
+  "classes": [
+   {
+    "name": "ReservationRepository",
+    "bases": [
+     "IReservationRepository"
+    ],
+    "deco": [],
+    "fields": [
+     "db: HotelDbContext"
+    ],
+    "methods": [
+     "async AddAsync(reservation: Reservation, ct: CancellationToken) -> Task",
+     "GetAsync(id: int, ct: CancellationToken) -> Task<Reservation?>",
+     "ListByClientAsync(clientId: int, ct: CancellationToken) -> Task<List<Reservation>>",
+     "GetBusyRoomIdsAsync(period: StayPeriod, ct: CancellationToken) -> Task<List<int>>",
+     "ListOverlappingAsync(period: StayPeriod, ct: CancellationToken) -> Task<List<Reservation>>",
+     "SearchAsync(query: ReservationQuery, page: int, pageSize: int, ct: CancellationToken) -> Task<Page<Reservation>>",
+     "ListAsync(query: ReservationQuery, ct: CancellationToken) -> Task<List<Reservation>>"
+    ],
+    "init": [
+     "db: HotelDbContext"
+    ],
+    "doc": "The only adapter for the reservations table"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/Repositories/RoomRepository.cs": {
+  "classes": [
+   {
+    "name": "RoomRepository",
+    "bases": [
+     "IRoomRepository"
+    ],
+    "deco": [],
+    "fields": [
+     "db: HotelDbContext"
+    ],
+    "methods": [
+     "GetByIdAsync(id: int, ct: CancellationToken) -> Task<Room?>",
+     "GetByNumberAsync(number: string, ct: CancellationToken) -> Task<Room?>",
+     "ListAllAsync(ct: CancellationToken) -> Task<List<Room>>",
+     "SearchActiveAsync(roomTypeId: int?, minCapacity: int, excludeRoomIds: IReadOnlyCollection<int>, ct: CancellationToken) -> Task<List<Room>>",
+     "async AddAsync(room: Room, ct: CancellationToken) -> Task"
+    ],
+    "init": [
+     "db: HotelDbContext"
+    ],
+    "doc": "The only adapter for the rooms table: availability search for the booking flow, and the catalogue reads the back office needs."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/Repositories/RoomTypeRepository.cs": {
+  "classes": [
+   {
+    "name": "RoomTypeRepository",
+    "bases": [
+     "IRoomTypeRepository"
+    ],
+    "deco": [],
+    "fields": [
+     "db: HotelDbContext"
+    ],
+    "methods": [
+     "ListAsync(ct: CancellationToken) -> Task<List<RoomType>>",
+     "GetByIdAsync(id: int, ct: CancellationToken) -> Task<RoomType?>",
+     "GetByNameAsync(name: string, ct: CancellationToken) -> Task<RoomType?>",
+     "async AddAsync(type: RoomType, ct: CancellationToken) -> Task"
+    ],
+    "init": [
+     "db: HotelDbContext"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/Repositories/UserRepository.cs": {
+  "classes": [
+   {
+    "name": "UserRepository",
+    "bases": [
+     "IUserRepository"
+    ],
+    "deco": [],
+    "fields": [
+     "db: HotelDbContext"
+    ],
+    "methods": [
+     "GetByEmailAsync(email: string, ct: CancellationToken) -> Task<AppUser?>",
+     "GetByIdAsync(id: int, ct: CancellationToken) -> Task<AppUser?>",
+     "async AddAsync(user: AppUser, ct: CancellationToken) -> Task",
+     "Remove(user: AppUser) -> void",
+     "SearchAsync(text: string?, page: int, pageSize: int, ct: CancellationToken) -> Task<Page<AppUser>>",
+     "CountAdminsAsync(ct: CancellationToken) -> Task<int>"
+    ],
+    "init": [
+     "db: HotelDbContext"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/Queries/DashboardQueries.cs": {
+  "classes": [
+   {
+    "name": "DashboardQueries",
+    "bases": [
+     "IDashboardQueries"
+    ],
+    "deco": [],
+    "fields": [
+     "db: HotelDbContext"
+    ],
+    "methods": [
+     "CountRoomsAsync(active: bool, ct: CancellationToken) -> Task<int>",
+     "async StaysOverlappingAsync(period: StayPeriod, ct: CancellationToken) -> Task<List<StaySummary>>",
+     "async StaysWithStatusAsync(status: ReservationStatus, ct: CancellationToken) -> Task<List<StaySummary>>",
+     "async AllStaysAsync(ct: CancellationToken) -> Task<List<StaySummary>>",
+     "async RevenueSinceAsync(sinceUtc: DateTime, ct: CancellationToken) -> Task<decimal>"
+    ],
+    "init": [
+     "db: HotelDbContext"
+    ],
+    "doc": "The dashboard's read adapter"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/Queries/PagingExtensions.cs": {
+  "classes": [
+   {
+    "name": "PagingExtensions",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "async ToPagedAsync(q: IQueryable<T>, page: int, pageSize: int, ct: CancellationToken) -> Task<Page<T>>"
+    ],
+    "init": [],
+    "doc": "One place for paging, so every list endpoint clamps the same way."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/Queries/ReservationQueries.cs": {
+  "classes": [
+   {
+    "name": "ReservationQueries",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Base(db: HotelDbContext, f: ReservationQuery) -> IQueryable<Reservation>",
+     "Overlapping(q: IQueryable<Reservation>, period: StayPeriod) -> IQueryable<Reservation>"
+    ],
+    "init": [],
+    "doc": "The reservation queries both adapters share: the back-office filter and the overlap window"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Persistence/Queries/ReservationReportReader.cs": {
+  "classes": [
+   {
+    "name": "ReservationReportReader",
+    "bases": [
+     "IReservationReportReader"
+    ],
+    "deco": [],
+    "fields": [
+     "db: HotelDbContext"
+    ],
+    "methods": [
+     "async LinesAsync(query: ReservationQuery, ct: CancellationToken) -> Task<IReadOnlyList<ReservationReportLine>>"
+    ],
+    "init": [
+     "db: HotelDbContext"
+    ],
+    "doc": "Turns reservations into flat export rows"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Composition/DependencyInjection.cs": {
+  "classes": [
+   {
+    "name": "DependencyInjection",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "AddHotel(services: IServiceCollection, sqlitePath: string, emailLogPath: string) -> IServiceCollection"
+    ],
+    "init": [],
+    "doc": "THE COMPOSITION ROOT"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Email/FileEmailSender.cs": {
+  "classes": [
+   {
+    "name": "FileEmailSender",
+    "bases": [
+     "IEmailSender"
+    ],
+    "deco": [],
+    "fields": [
+     "logPath: string"
+    ],
+    "methods": [
+     "async SendAsync(to: string, subject: string, body: string, ct: CancellationToken, attachments: IReadOnlyList<EmailAttachment>?) -> Task"
+    ],
+    "init": [
+     "logPath: string"
+    ],
+    "doc": "ADAPTER for : appends each email to a log file"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Email/ResendEmailSender.cs": {
+  "classes": [
+   {
+    "name": "ResendSettings",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "ApiKey: string",
+     "From: string"
+    ],
+    "methods": [
+     "FromEnvironment() -> ResendSettings?"
+    ],
+    "init": [
+     "ApiKey: string",
+     "From: string"
+    ],
+    "doc": ""
+   },
+   {
+    "name": "ResendEmailSender",
+    "bases": [
+     "IEmailSender"
+    ],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Create(settings: ResendSettings, log: IEmailSender) -> ResendEmailSender",
+     "async SendAsync(to: string, subject: string, body: string, ct: CancellationToken, attachments: IReadOnlyList<HotelAttachment>?) -> Task"
+    ],
+    "init": [
+     "send: Func<string, string, string, CancellationToken, IReadOnlyList<HotelAttachment>?, Task>",
+     "log: IEmailSender"
+    ],
+    "doc": "Always writes the log file, then sends through the Resend API"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Infrastructure/Email/SmtpEmailSender.cs": {
+  "classes": [
+   {
+    "name": "SmtpSettings",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Host: string",
+     "Port: int",
+     "User: string?",
+     "Password: string?",
+     "From: string",
+     "UseSsl: bool"
+    ],
+    "methods": [
+     "FromEnvironment() -> SmtpSettings?"
+    ],
+    "init": [
+     "Host: string",
+     "Port: int",
+     "User: string?",
+     "Password: string?",
+     "From: string",
+     "UseSsl: bool"
+    ],
+    "doc": ""
+   },
+   {
+    "name": "SmtpEmailSender",
+    "bases": [
+     "IEmailSender"
+    ],
+    "deco": [],
+    "fields": [
+     "settings: SmtpSettings",
+     "log: IEmailSender"
+    ],
+    "methods": [
+     "async SendAsync(to: string, subject: string, body: string, ct: CancellationToken, attachments: IReadOnlyList<EmailAttachment>?) -> Task"
+    ],
+    "init": [
+     "settings: SmtpSettings",
+     "log: IEmailSender"
+    ],
+    "doc": "Always writes the log file, then also sends by SMTP"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Web/FileLogger.cs": {
+  "classes": [
+   {
+    "name": "FileLoggerProvider",
+    "bases": [
+     "ILoggerProvider"
+    ],
+    "deco": [],
+    "fields": [
+     "path: string"
+    ],
+    "methods": [
+     "CreateLogger(category: string) -> ILogger",
+     "Dispose() -> void"
+    ],
+    "init": [
+     "path: string"
+    ],
+    "doc": "Minimal file logger (requirement: log files)"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Web/Controllers/AccountController.cs": {
+  "classes": [
+   {
+    "name": "AccountController",
+    "bases": [
+     "Controller"
+    ],
+    "deco": [],
+    "fields": [
+     "register: RegisterClient",
+     "signIn: SignInClient"
+    ],
+    "methods": [
+     "Register() -> IActionResult",
+     "async Register(email: string?, fullName: string?, phone: string?, password: string?) -> Task<IActionResult>",
+     "Login(returnUrl: string?) -> IActionResult",
+     "async Login(email: string, password: string, returnUrl: string?) -> Task<IActionResult>",
+     "async Logout() -> Task<IActionResult>"
+    ],
+    "init": [
+     "register: RegisterClient",
+     "signIn: SignInClient"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Web/Controllers/BookingController.cs": {
+  "classes": [
+   {
+    "name": "BookingController",
+    "bases": [
+     "Controller"
+    ],
+    "deco": [],
+    "fields": [
+     "book: BookRoom",
+     "owned: GetReservationForClient",
+     "voucher: GetReservationVoucher",
+     "mine: ListReservationsForClient",
+     "log: ILogger<BookingController>"
+    ],
+    "methods": [
+     "async Create(roomId: int, checkIn: DateOnly, checkOut: DateOnly) -> Task<IActionResult>",
+     "async Confirmation(id: int) -> Task<IActionResult>",
+     "async Voucher(id: int) -> Task<IActionResult>",
+     "async Mine() -> Task<IActionResult>"
+    ],
+    "init": [
+     "book: BookRoom",
+     "owned: GetReservationForClient",
+     "voucher: GetReservationVoucher",
+     "mine: ListReservationsForClient",
+     "log: ILogger<BookingController>"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Web/Controllers/HomeController.cs": {
+  "classes": [
+   {
+    "name": "HomeController",
+    "bases": [
+     "Controller"
+    ],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Index() -> IActionResult",
+     "Error() -> IActionResult"
+    ],
+    "init": [],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Web/Controllers/RoomsController.cs": {
+  "classes": [
+   {
+    "name": "RoomsController",
+    "bases": [
+     "Controller"
+    ],
+    "deco": [],
+    "fields": [
+     "find: FindAvailableRooms"
+    ],
+    "methods": [
+     "async Index(checkIn: DateOnly?, checkOut: DateOnly?, guests: int) -> Task<IActionResult>"
+    ],
+    "init": [
+     "find: FindAvailableRooms"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Clients/CreateClient.cs": {
+  "classes": [
+   {
+    "name": "CreateClient",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "clients: IClientRepository",
+     "hasher: IPasswordHasher",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(email: string, fullName: string, phone: string, ct: CancellationToken) -> Task<Client>"
+    ],
+    "init": [
+     "clients: IClientRepository",
+     "hasher: IPasswordHasher",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "A client created by the staff, from the back office"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Clients/DeleteClient.cs": {
+  "classes": [
+   {
+    "name": "DeleteClient",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "clients: IClientRepository",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(clientId: int, ct: CancellationToken) -> Task"
+    ],
+    "init": [
+     "clients: IClientRepository",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "A client with bookings cannot be deleted: the reservation history has to stay readable."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Clients/RegisterClient.cs": {
+  "classes": [
+   {
+    "name": "RegisterClient",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "clients: IClientRepository",
+     "hasher: IPasswordHasher",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(email: string, fullName: string, phone: string, password: string, ct: CancellationToken) -> Task<Client>"
+    ],
+    "init": [
+     "clients: IClientRepository",
+     "hasher: IPasswordHasher",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "Signing up on the website"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Clients/SearchClients.cs": {
+  "classes": [
+   {
+    "name": "SearchClients",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "clients: IClientRepository"
+    ],
+    "methods": [
+     "CallAsync(text: string?, page: int, pageSize: int, ct: CancellationToken) -> Task<Page<Client>>"
+    ],
+    "init": [
+     "clients: IClientRepository"
+    ],
+    "doc": "The back-office client list: filter by text, one page at a time."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Clients/SignInClient.cs": {
+  "classes": [
+   {
+    "name": "SignInClient",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "clients: IClientRepository",
+     "hasher: IPasswordHasher"
+    ],
+    "methods": [
+     "async CallAsync(email: string, password: string, ct: CancellationToken) -> Task<Client?>"
+    ],
+    "init": [
+     "clients: IClientRepository",
+     "hasher: IPasswordHasher"
+    ],
+    "doc": "Signing in on the website"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Clients/UpdateClient.cs": {
+  "classes": [
+   {
+    "name": "UpdateClient",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "clients: IClientRepository",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(clientId: int, fullName: string, phone: string, ct: CancellationToken) -> Task"
+    ],
+    "init": [
+     "clients: IClientRepository",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "The back office fixing a client's name or phone number."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reporting/BuildDashboard.cs": {
+  "classes": [
+   {
+    "name": "BuildDashboard",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "queries: IDashboardQueries",
+     "clock: IClock"
+    ],
+    "methods": [
+     "async CallAsync(ct: CancellationToken) -> Task<DashboardReport>"
+    ],
+    "init": [
+     "queries: IDashboardQueries",
+     "clock: IClock"
+    ],
+    "doc": "The back-office dashboard: occupancy, arrivals and departures today, revenue over 30 days, and the alerts that need a human"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reporting/ExportReservationsCsv.cs": {
+  "classes": [
+   {
+    "name": "ExportReservationsCsv",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "reader: IReservationReportReader",
+     "exporter: IReservationCsvExporter"
+    ],
+    "methods": [
+     "async CallAsync(query: ReservationQuery?, ct: CancellationToken) -> Task<string>"
+    ],
+    "init": [
+     "reader: IReservationReportReader",
+     "exporter: IReservationCsvExporter"
+    ],
+    "doc": "The reservation list as a CSV file"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reporting/ExportReservationsExcel.cs": {
+  "classes": [
+   {
+    "name": "ExportReservationsExcel",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "reader: IReservationReportReader",
+     "exporter: IReservationExcelExporter"
+    ],
+    "methods": [
+     "async CallAsync(query: ReservationQuery?, ct: CancellationToken) -> Task<byte>"
+    ],
+    "init": [
+     "reader: IReservationReportReader",
+     "exporter: IReservationExcelExporter"
+    ],
+    "doc": "The reservation list as an Excel workbook"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reporting/ImportRoomTypesCsv.cs": {
+  "classes": [
+   {
+    "name": "ImportResult",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Added: int",
+     "Skipped: int",
+     "Errors: IReadOnlyList<string>"
+    ],
+    "methods": [],
+    "init": [
+     "Added: int",
+     "Skipped: int",
+     "Errors: IReadOnlyList<string>"
+    ],
+    "doc": "How a CSV import ended: what went in, what was already there, and the bad lines."
+   },
+   {
+    "name": "ImportRoomTypesCsv",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "reader: IRoomTypeCsvReader",
+     "addRoomType: AddRoomType"
+    ],
+    "methods": [
+     "async CallAsync(csv: string, ct: CancellationToken) -> Task<ImportResult>"
+    ],
+    "init": [
+     "reader: IRoomTypeCsvReader",
+     "addRoomType: AddRoomType"
+    ],
+    "doc": "Importing room types from a CSV file"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Staff/CreateStaff.cs": {
+  "classes": [
+   {
+    "name": "CreateStaff",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "users: IUserRepository",
+     "hasher: IPasswordHasher",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(email: string, fullName: string, password: string, role: UserRole, ct: CancellationToken) -> Task<AppUser>"
+    ],
+    "init": [
+     "users: IUserRepository",
+     "hasher: IPasswordHasher",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "Adding an employee"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Staff/DeleteStaff.cs": {
+  "classes": [
+   {
+    "name": "DeleteStaff",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "users: IUserRepository",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(userId: int, ct: CancellationToken) -> Task"
+    ],
+    "init": [
+     "users: IUserRepository",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "Deleting an employee is allowed, except for the last administrator: without one, nobody could manage the back office any more."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Staff/SearchStaff.cs": {
+  "classes": [
+   {
+    "name": "SearchStaff",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "users: IUserRepository"
+    ],
+    "methods": [
+     "CallAsync(text: string?, page: int, pageSize: int, ct: CancellationToken) -> Task<Page<AppUser>>"
+    ],
+    "init": [
+     "users: IUserRepository"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Staff/SignInStaff.cs": {
+  "classes": [
+   {
+    "name": "SignInStaff",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "users: IUserRepository",
+     "hasher: IPasswordHasher"
+    ],
+    "methods": [
+     "async CallAsync(email: string, password: string, ct: CancellationToken) -> Task<AppUser?>"
+    ],
+    "init": [
+     "users: IUserRepository",
+     "hasher: IPasswordHasher"
+    ],
+    "doc": "Signing in to the back office."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Inventory/AddRoom.cs": {
+  "classes": [
+   {
+    "name": "AddRoom",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "rooms: IRoomRepository",
+     "types: IRoomTypeRepository",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(number: string, roomTypeId: int, ct: CancellationToken) -> Task<Room>"
+    ],
+    "init": [
+     "rooms: IRoomRepository",
+     "types: IRoomTypeRepository",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "Adding a room to the hotel"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Inventory/AddRoomType.cs": {
+  "classes": [
+   {
+    "name": "AddRoomType",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "types: IRoomTypeRepository",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(name: string, description: string, price: decimal, capacity: int, imagePath: string?, ct: CancellationToken) -> Task<RoomType>"
+    ],
+    "init": [
+     "types: IRoomTypeRepository",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "Adding a room type"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Inventory/ChangeRoomTypePrice.cs": {
+  "classes": [
+   {
+    "name": "ChangeRoomTypePrice",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "types: IRoomTypeRepository",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(roomTypeId: int, price: decimal, ct: CancellationToken) -> Task"
+    ],
+    "init": [
+     "types: IRoomTypeRepository",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "The nightly rate of an existing room type."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Inventory/ListRoomTypes.cs": {
+  "classes": [
+   {
+    "name": "ListRoomTypes",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "types: IRoomTypeRepository"
+    ],
+    "methods": [
+     "CallAsync(ct: CancellationToken) -> Task<List<RoomType>>"
+    ],
+    "init": [
+     "types: IRoomTypeRepository"
+    ],
+    "doc": "What the back office shows in the rooms tab: the room types and the rooms."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Inventory/ListRooms.cs": {
+  "classes": [
+   {
+    "name": "ListRooms",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "rooms: IRoomRepository"
+    ],
+    "methods": [
+     "CallAsync(ct: CancellationToken) -> Task<List<Room>>"
+    ],
+    "init": [
+     "rooms: IRoomRepository"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Inventory/SetRoomActive.cs": {
+  "classes": [
+   {
+    "name": "SetRoomActive",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "rooms: IRoomRepository",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(number: string, active: bool, ct: CancellationToken) -> Task"
+    ],
+    "init": [
+     "rooms: IRoomRepository",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "Take a room out of service, or put it back"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reservations/BookRoom.cs": {
+  "classes": [
+   {
+    "name": "BookRoom",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "reservations: IReservationRepository",
+     "rooms: IRoomRepository",
+     "clients: IClientRepository",
+     "uow: IUnitOfWork",
+     "clock: IClock",
+     "email: IEmailSender",
+     "voucher: IVoucherGenerator"
+    ],
+    "methods": [
+     "async CallAsync(clientId: int, roomId: int, period: StayPeriod, ct: CancellationToken) -> Task<Reservation>"
+    ],
+    "init": [
+     "reservations: IReservationRepository",
+     "rooms: IRoomRepository",
+     "clients: IClientRepository",
+     "uow: IUnitOfWork",
+     "clock: IClock",
+     "email: IEmailSender",
+     "voucher: IVoucherGenerator"
+    ],
+    "doc": "\"Book this room for these dates.\" One use case, in order: the client exists, the room exists and is free, the reservation is created by the domain, saved once, and the guest is told."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reservations/BookingConfirmationEmail.cs": {
+  "classes": [
+   {
+    "name": "BookingConfirmationEmail",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Subject: string",
+     "Body: string"
+    ],
+    "methods": [
+     "For(reservation: Reservation, client: Client, room: Room) -> BookingConfirmationEmail"
+    ],
+    "init": [
+     "Subject: string",
+     "Body: string"
+    ],
+    "doc": "The words of the \"your booking is confirmed\" email"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reservations/CancelReservation.cs": {
+  "classes": [
+   {
+    "name": "CancelReservation",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "reservations: IReservationRepository",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(reservationId: int, ct: CancellationToken) -> Task"
+    ],
+    "init": [
+     "reservations: IReservationRepository",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "\"I changed my mind.\" Refused by the domain once the stay has started."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reservations/ChangeReservationStatus.cs": {
+  "classes": [
+   {
+    "name": "ChangeReservationStatus",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "reservations: IReservationRepository",
+     "uow: IUnitOfWork"
+    ],
+    "methods": [
+     "async CallAsync(reservationId: int, next: ReservationStatus, ct: CancellationToken) -> Task"
+    ],
+    "init": [
+     "reservations: IReservationRepository",
+     "uow: IUnitOfWork"
+    ],
+    "doc": "The back office moving a stay along: confirm, check in, check out, cancel."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reservations/FindAvailableRooms.cs": {
+  "classes": [
+   {
+    "name": "FindAvailableRooms",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "reservations: IReservationRepository",
+     "rooms: IRoomRepository"
+    ],
+    "methods": [
+     "async CallAsync(period: StayPeriod, roomTypeId: int?, guests: int, ct: CancellationToken) -> Task<List<Room>>"
+    ],
+    "init": [
+     "reservations: IReservationRepository",
+     "rooms: IRoomRepository"
+    ],
+    "doc": "\"Which rooms can I have for these dates?\" The availability question is answered by two ports: the reservation one knows which rooms are taken, the room one knows what is left."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reservations/GetReservationForClient.cs": {
+  "classes": [
+   {
+    "name": "GetReservationForClient",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "reservations: IReservationRepository"
+    ],
+    "methods": [
+     "async CallAsync(reservationId: int, clientId: int, ct: CancellationToken) -> Task<Reservation?>"
+    ],
+    "init": [
+     "reservations: IReservationRepository"
+    ],
+    "doc": "The customer's own view of a booking"
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reservations/GetReservationVoucher.cs": {
+  "classes": [
+   {
+    "name": "GetReservationVoucher",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "owned: GetReservationForClient",
+     "voucher: IVoucherGenerator"
+    ],
+    "methods": [
+     "async CallAsync(reservationId: int, clientId: int, ct: CancellationToken) -> Task<byte?>"
+    ],
+    "init": [
+     "owned: GetReservationForClient",
+     "voucher: IVoucherGenerator"
+    ],
+    "doc": "The PDF voucher, and only for the guest who owns the booking."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reservations/ListReservationsForClient.cs": {
+  "classes": [
+   {
+    "name": "ListReservationsForClient",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "reservations: IReservationRepository"
+    ],
+    "methods": [
+     "CallAsync(clientId: int, ct: CancellationToken) -> Task<List<Reservation>>"
+    ],
+    "init": [
+     "reservations: IReservationRepository"
+    ],
+    "doc": "\"My bookings\", newest first."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reservations/RecordPayment.cs": {
+  "classes": [
+   {
+    "name": "RecordPayment",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "reservations: IReservationRepository",
+     "uow: IUnitOfWork",
+     "clock: IClock"
+    ],
+    "methods": [
+     "async CallAsync(reservationId: int, amount: decimal, method: PaymentMethod, ct: CancellationToken) -> Task<Payment>"
+    ],
+    "init": [
+     "reservations: IReservationRepository",
+     "uow: IUnitOfWork",
+     "clock: IClock"
+    ],
+    "doc": "\"The guest paid.\" The money is added to the reservation, which owns the balance rule, and saved with it in one transaction."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Application/UseCases/Reservations/SearchReservations.cs": {
+  "classes": [
+   {
+    "name": "SearchReservations",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "reservations: IReservationRepository"
+    ],
+    "methods": [
+     "CallAsync(query: ReservationQuery, page: int, pageSize: int, ct: CancellationToken) -> Task<Page<Reservation>>"
+    ],
+    "init": [
+     "reservations: IReservationRepository"
+    ],
+    "doc": "The back-office reservation list: filter, sort, page."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Wpf/App.xaml.cs": {
+  "classes": [
+   {
+    "name": "App",
+    "bases": [
+     "System.Windows.Application"
+    ],
+    "deco": [],
+    "fields": [
+     "Services: ServiceProvider"
+    ],
+    "methods": [
+     "OnStartup(e: StartupEventArgs) -> void"
+    ],
+    "init": [],
+    "doc": "Composition root: the only place that knows concrete classes."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Wpf/Views/AppDialog.xaml.cs": {
+  "classes": [
+   {
+    "name": "AppDialog",
+    "bases": [
+     "Window"
+    ],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Show(message: string, title: string) -> void"
+    ],
+    "init": [
+     "title: string",
+     "message: string"
+    ],
+    "doc": "Small styled message dialog that replaces the plain MessageBox for info and error messages."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Wpf/Views/LoginWindow.xaml.cs": {
+  "classes": [
+   {
+    "name": "LoginWindow",
+    "bases": [
+     "Window"
+    ],
+    "deco": [],
+    "fields": [],
+    "methods": [],
+    "init": [],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Wpf/Views/MainWindow.xaml.cs": {
+  "classes": [
+   {
+    "name": "MainWindow",
+    "bases": [
+     "Window"
+    ],
+    "deco": [],
+    "fields": [
+     "Dashboard: DashboardViewModel",
+     "Reservations: ReservationsViewModel",
+     "Catalog: CatalogViewModel",
+     "Clients: ClientsViewModel",
+     "Staff: StaffViewModel"
+    ],
+    "methods": [],
+    "init": [
+     "sp: IServiceProvider"
+    ],
+    "doc": "Code-behind only wires view models to the window and loads each tab when it is first shown."
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Wpf/ViewModels/CatalogViewModel.cs": {
+  "classes": [
+   {
+    "name": "CatalogViewModel",
+    "bases": [
+     "ViewModelBase"
+    ],
+    "deco": [],
+    "fields": [
+     "Types: ObservableCollection<RoomType>",
+     "Rooms: ObservableCollection<Room>",
+     "TypeName: string",
+     "TypeDesc: string",
+     "TypePrice: string",
+     "TypeCapacity: string",
+     "RoomNumber: string",
+     "SelectedType: RoomType?",
+     "SelectedRoom: Room?",
+     "RefreshCommand: System.Windows.Input.ICommand",
+     "AddTypeCommand: System.Windows.Input.ICommand",
+     "AddRoomCommand: System.Windows.Input.ICommand",
+     "ToggleRoomCommand: System.Windows.Input.ICommand",
+     "ImportCsvCommand: System.Windows.Input.ICommand"
+    ],
+    "methods": [
+     "async Load() -> Task"
+    ],
+    "init": [
+     "run: IScopeRunner",
+     "dlg: IDialogs"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Wpf/ViewModels/ClientsViewModel.cs": {
+  "classes": [
+   {
+    "name": "ClientsViewModel",
+    "bases": [
+     "ViewModelBase"
+    ],
+    "deco": [],
+    "fields": [
+     "Clients: ObservableCollection<Client>",
+     "Search: string",
+     "Email: string",
+     "FullName: string",
+     "Phone: string",
+     "Selected: Client?",
+     "SearchCommand: System.Windows.Input.ICommand",
+     "AddCommand: System.Windows.Input.ICommand",
+     "UpdateCommand: System.Windows.Input.ICommand",
+     "DeleteCommand: System.Windows.Input.ICommand"
+    ],
+    "methods": [
+     "async Load() -> Task"
+    ],
+    "init": [
+     "run: IScopeRunner"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Wpf/ViewModels/DashboardViewModel.cs": {
+  "classes": [
+   {
+    "name": "DashboardViewModel",
+    "bases": [
+     "ViewModelBase"
+    ],
+    "deco": [],
+    "fields": [
+     "Stats: DashboardStats?",
+     "Summary: string",
+     "Alerts: ObservableCollection<Alert>",
+     "RefreshCommand: System.Windows.Input.ICommand"
+    ],
+    "methods": [],
+    "init": [
+     "run: IScopeRunner"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Wpf/ViewModels/Infrastructure.cs": {
+  "classes": [
+   {
+    "name": "ViewModelBase",
+    "bases": [
+     "INotifyPropertyChanged"
+    ],
+    "deco": [],
+    "fields": [
+     "PropertyChanged: event PropertyChangedEventHandler?"
+    ],
+    "methods": [
+     "Raise(name: string?) -> void",
+     "Set(field: T, value: T, name: string?) -> bool"
+    ],
+    "init": [],
+    "doc": ""
+   },
+   {
+    "name": "RelayCommand",
+    "bases": [
+     "ICommand"
+    ],
+    "deco": [],
+    "fields": [
+     "run: Func<Task>",
+     "canRun: Func<bool>?",
+     "CanExecuteChanged: event EventHandler?"
+    ],
+    "methods": [
+     "CanExecute(p: object?) -> bool",
+     "async Execute(p: object?) -> void"
+    ],
+    "init": [
+     "run: Func<Task>",
+     "canRun: Func<bool>?"
+    ],
+    "doc": ""
+   },
+   {
+    "name": "FileLog",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "path: string"
+    ],
+    "methods": [
+     "Info(m: string) -> void",
+     "Error(e: Exception, m: string) -> void"
+    ],
+    "init": [
+     "path: string"
+    ],
+    "doc": "Appends lines to app.log (requirement: log files)."
+   },
+   {
+    "name": "IDialogs",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Info(message: string) -> void",
+     "Error(message: string) -> void",
+     "SaveFile(filter: string, defaultName: string) -> string?",
+     "OpenFile(filter: string) -> string?"
+    ],
+    "init": [],
+    "doc": ""
+   },
+   {
+    "name": "Dialogs",
+    "bases": [
+     "IDialogs"
+    ],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "Info(m: string) -> void",
+     "Error(m: string) -> void",
+     "SaveFile(filter: string, name: string) -> string?",
+     "OpenFile(filter: string) -> string?"
+    ],
+    "init": [],
+    "doc": ""
+   },
+   {
+    "name": "IScopeRunner",
+    "bases": [],
+    "deco": [],
+    "fields": [],
+    "methods": [
+     "RunAsync(work: Func<IServiceProvider, Task<T>>) -> Task<T?>",
+     "RunAsync(work: Func<IServiceProvider, Task>) -> Task<bool>"
+    ],
+    "init": [],
+    "doc": "Every button click runs in its own DI scope (fresh DbContext), and errors are shown, not crashed on."
+   },
+   {
+    "name": "ScopeRunner",
+    "bases": [
+     "IScopeRunner"
+    ],
+    "deco": [],
+    "fields": [
+     "root: IServiceProvider",
+     "dialogs: IDialogs",
+     "log: FileLog"
+    ],
+    "methods": [
+     "async RunAsync(work: Func<IServiceProvider, Task<T>>) -> Task<T?>",
+     "async RunAsync(work: Func<IServiceProvider, Task>) -> Task<bool>"
+    ],
+    "init": [
+     "root: IServiceProvider",
+     "dialogs: IDialogs",
+     "log: FileLog"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Wpf/ViewModels/LoginViewModel.cs": {
+  "classes": [
+   {
+    "name": "LoginViewModel",
+    "bases": [
+     "ViewModelBase"
+    ],
+    "deco": [],
+    "fields": [
+     "Email: string",
+     "Error: string",
+     "LoginCommand: System.Windows.Input.ICommand",
+     "Close: Action<bool>?",
+     "GetPassword: Func<string>?"
+    ],
+    "methods": [],
+    "init": [
+     "run: IScopeRunner",
+     "log: FileLog"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Wpf/ViewModels/ReservationsViewModel.cs": {
+  "classes": [
+   {
+    "name": "ReservationRow",
+    "bases": [],
+    "deco": [],
+    "fields": [
+     "Id: int",
+     "Code: string",
+     "Client: string",
+     "Room: string",
+     "CheckIn: string",
+     "CheckOut: string",
+     "Total: decimal",
+     "Paid: decimal",
+     "Balance: decimal",
+     "Status: ReservationStatus"
+    ],
+    "methods": [],
+    "init": [
+     "Id: int",
+     "Code: string",
+     "Client: string",
+     "Room: string",
+     "CheckIn: string",
+     "CheckOut: string",
+     "Total: decimal",
+     "Paid: decimal",
+     "Balance: decimal",
+     "Status: ReservationStatus"
+    ],
+    "doc": ""
+   },
+   {
+    "name": "ReservationsViewModel",
+    "bases": [
+     "ViewModelBase"
+    ],
+    "deco": [],
+    "fields": [
+     "Items: ObservableCollection<ReservationRow>",
+     "StatusChoices: ReservationStatus?",
+     "SortChoices: string",
+     "MethodChoices: PaymentMethod",
+     "Text: string",
+     "StatusFilter: ReservationStatus?",
+     "SortBy: string",
+     "Descending: bool",
+     "Selected: ReservationRow?",
+     "PaymentText: string",
+     "Method: PaymentMethod",
+     "PageInfo: string",
+     "SearchCommand: System.Windows.Input.ICommand",
+     "PrevCommand: System.Windows.Input.ICommand",
+     "NextCommand: System.Windows.Input.ICommand",
+     "CheckInCommand: System.Windows.Input.ICommand",
+     "CheckOutCommand: System.Windows.Input.ICommand",
+     "CancelCommand: System.Windows.Input.ICommand",
+     "PayCommand: System.Windows.Input.ICommand",
+     "ExportCsvCommand: System.Windows.Input.ICommand",
+     "ExportExcelCommand: System.Windows.Input.ICommand"
+    ],
+    "methods": [
+     "async Load() -> Task"
+    ],
+    "init": [
+     "run: IScopeRunner",
+     "dlg: IDialogs"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ },
+ "Hotel.Wpf/ViewModels/StaffViewModel.cs": {
+  "classes": [
+   {
+    "name": "StaffViewModel",
+    "bases": [
+     "ViewModelBase"
+    ],
+    "deco": [],
+    "fields": [
+     "Users: ObservableCollection<AppUser>",
+     "Roles: UserRole",
+     "Search: string",
+     "Email: string",
+     "FullName: string",
+     "Role: UserRole",
+     "Selected: AppUser?",
+     "GetPassword: Func<string>?",
+     "SearchCommand: System.Windows.Input.ICommand",
+     "AddCommand: System.Windows.Input.ICommand",
+     "DeleteCommand: System.Windows.Input.ICommand"
+    ],
+    "methods": [
+     "async Load() -> Task"
+    ],
+    "init": [
+     "run: IScopeRunner"
+    ],
+    "doc": ""
+   }
+  ],
+  "funcs": []
+ }
+}

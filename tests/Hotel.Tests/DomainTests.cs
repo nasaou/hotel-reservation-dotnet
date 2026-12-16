@@ -1,7 +1,8 @@
+using Hotel.Domain.Models.Clients;
+using Hotel.Domain.Models.Inventory;
+using Hotel.Domain.Models.Staff;
+using Hotel.Domain.Services;
 using Hotel.Domain;
-using Hotel.Domain.Clients;
-using Hotel.Domain.Inventory;
-using Hotel.Domain.Staff;
 using Xunit;
 
 /// <summary>The rules the room types and rooms own, tested without a database or a screen.</summary>

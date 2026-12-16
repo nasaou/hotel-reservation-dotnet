@@ -1,5 +1,5 @@
-using Hotel.Application.Abstractions;
-using Hotel.Infrastructure;
+using Hotel.Domain.Ports.Persistence;
+using Hotel.Infrastructure.Composition;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);

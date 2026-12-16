@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
-using Hotel.Application.Reporting;
-using Hotel.Application.Reservations;
-using Hotel.Domain.Reservations;
+using Hotel.Application.UseCases.Reporting;
+using Hotel.Application.UseCases.Reservations;
+using Hotel.Domain.Models.Clients;
+using Hotel.Domain.Models.Inventory;
+using Hotel.Domain.Models.Reservations;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Wpf.ViewModels;

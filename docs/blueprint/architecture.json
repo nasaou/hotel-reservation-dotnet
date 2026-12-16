@@ -1,0 +1,1022 @@
+{
+ "plats": [
+  {
+   "id": "domain",
+   "name": "Domain",
+   "role": "The centre. The business rules.",
+   "edu": "It imports no other project and no framework. A reservation, a price, a lifecycle and every interface the business needs live here.",
+   "rule": "References nothing.",
+   "roots": [
+    {
+     "id": "d-models",
+     "name": "Models",
+     "dir": "Hotel.Domain/Models",
+     "blurb": "Aggregates and value objects. Each aggregate guards its own rules.",
+     "items": [],
+     "kids": [
+      {
+       "id": "d-res",
+       "name": "Reservations",
+       "dir": "Hotel.Domain/Models/Reservations",
+       "blurb": "Reservation, StayPeriod, the lifecycle.",
+       "items": [
+        [
+         "Payment",
+         "entity",
+         "Hotel.Domain/Models/Reservations/Payment.cs",
+         "Money received against one reservation."
+        ],
+        [
+         "Reservation",
+         "entity",
+         "Hotel.Domain/Models/Reservations/Reservation.cs",
+         "The reservation aggregate root. Every change goes through its methods, so a rule cannot be skipped."
+        ],
+        [
+         "ReservationCode",
+         "value object",
+         "Hotel.Domain/Models/Reservations/ReservationCode.cs",
+         "The public code of a reservation, with one fixed shape."
+        ],
+        [
+         "InvalidBookingRequest",
+         "exception",
+         "Hotel.Domain/Models/Reservations/ReservationErrors.cs",
+         "A booking request that is malformed."
+        ],
+        [
+         "ReservationQuery",
+         "value object",
+         "Hotel.Domain/Models/Reservations/ReservationQuery.cs",
+         "A back-office filter: text, status, dates and sort order."
+        ],
+        [
+         "ReservationStatus",
+         "enumeration",
+         "Hotel.Domain/Models/Reservations/ReservationStatus.cs",
+         "Pending, Confirmed, CheckedIn, CheckedOut or Cancelled."
+        ],
+        [
+         "StayPeriod",
+         "value object",
+         "Hotel.Domain/Models/Reservations/StayPeriod.cs",
+         "Check-in and check-out dates. It holds the one overlap rule."
+        ]
+       ]
+      },
+      {
+       "id": "d-cli",
+       "name": "Clients",
+       "dir": "Hotel.Domain/Models/Clients",
+       "blurb": "The guest.",
+       "items": [
+        [
+         "Client",
+         "entity",
+         "Hotel.Domain/Models/Clients/Client.cs",
+         "A front-office customer. The email is always normalized."
+        ]
+       ]
+      },
+      {
+       "id": "d-inv",
+       "name": "Inventory",
+       "dir": "Hotel.Domain/Models/Inventory",
+       "blurb": "Rooms and room types.",
+       "items": [
+        [
+         "Room",
+         "entity",
+         "Hotel.Domain/Models/Inventory/Room.cs",
+         "A physical room: its number and whether it is in service."
+        ],
+        [
+         "RoomType",
+         "entity",
+         "Hotel.Domain/Models/Inventory/RoomType.cs",
+         "What a room is: name, nightly price, capacity."
+        ]
+       ]
+      },
+      {
+       "id": "d-stf",
+       "name": "Staff",
+       "dir": "Hotel.Domain/Models/Staff",
+       "blurb": "Back-office accounts.",
+       "items": [
+        [
+         "AppUser",
+         "entity",
+         "Hotel.Domain/Models/Staff/AppUser.cs",
+         "A back-office account with a role."
+        ]
+       ]
+      },
+      {
+       "id": "d-rep",
+       "name": "Reporting",
+       "dir": "Hotel.Domain/Models/Reporting",
+       "blurb": "Plain records for the dashboard and exports.",
+       "items": [
+        [
+         "DashboardStats",
+         "value object",
+         "Hotel.Domain/Models/Reporting/Reports.cs",
+         "The numbers on the dashboard for today."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "d-ports",
+     "name": "Ports",
+     "dir": "Hotel.Domain/Ports",
+     "blurb": "Interfaces the business needs. Adapters implement them.",
+     "items": [],
+     "kids": [
+      {
+       "id": "d-pp",
+       "name": "Persistence",
+       "dir": "Hotel.Domain/Ports/Persistence",
+       "blurb": "Repositories, queries, unit of work.",
+       "items": [
+        [
+         "IClientRepository",
+         "interface",
+         "Hotel.Domain/Ports/Persistence/IClientRepository.cs",
+         "The only way in and out of the clients table."
+        ],
+        [
+         "IDashboardQueries",
+         "interface",
+         "Hotel.Domain/Ports/Persistence/IDashboardQueries.cs",
+         "The read side of the dashboard."
+        ],
+        [
+         "IDatabaseInitializer",
+         "interface",
+         "Hotel.Domain/Ports/Persistence/IDatabaseInitializer.cs",
+         "Creates the schema and the demo data on first run."
+        ],
+        [
+         "IReservationReportReader",
+         "interface",
+         "Hotel.Domain/Ports/Persistence/IReservationReportReader.cs",
+         "Reservations as export rows."
+        ],
+        [
+         "IReservationRepository",
+         "interface",
+         "Hotel.Domain/Ports/Persistence/IReservationRepository.cs",
+         "The only way in and out of the reservations table."
+        ],
+        [
+         "IRoomRepository",
+         "interface",
+         "Hotel.Domain/Ports/Persistence/IRoomRepository.cs",
+         "One port per aggregate: every room read and write the use cases need lives here, including the availability query the booking flow runs (active rooms, right capacity, not"
+        ],
+        [
+         "IRoomTypeRepository",
+         "interface",
+         "Hotel.Domain/Ports/Persistence/IRoomTypeRepository.cs",
+         "One port per aggregate: every room type read and write the use cases need lives here, so there is exactly one adapter for the room types table."
+        ],
+        [
+         "IUnitOfWork",
+         "interface",
+         "Hotel.Domain/Ports/Persistence/IUnitOfWork.cs",
+         "Saves every pending change in one transaction."
+        ],
+        [
+         "IUserRepository",
+         "interface",
+         "Hotel.Domain/Ports/Persistence/IUserRepository.cs",
+         "The only way in and out of the staff table."
+        ]
+       ]
+      },
+      {
+       "id": "d-pd",
+       "name": "Documents",
+       "dir": "Hotel.Domain/Ports/Documents",
+       "blurb": "PDF voucher, CSV and Excel.",
+       "items": [
+        [
+         "IReservationCsvExporter",
+         "interface",
+         "Hotel.Domain/Ports/Documents/IReservationCsvExporter.cs",
+         "Writes export rows as CSV text."
+        ],
+        [
+         "IReservationExcelExporter",
+         "interface",
+         "Hotel.Domain/Ports/Documents/IReservationExcelExporter.cs",
+         "Reservations to an Excel workbook, through a port so the use case never names a library."
+        ],
+        [
+         "IRoomTypeCsvReader",
+         "interface",
+         "Hotel.Domain/Ports/Documents/IRoomTypeCsvReader.cs",
+         "Reads the room type CSV format."
+        ],
+        [
+         "IVoucherGenerator",
+         "interface",
+         "Hotel.Domain/Ports/Documents/IVoucherGenerator.cs",
+         "The booking voucher as a PDF."
+        ]
+       ]
+      },
+      {
+       "id": "d-pl",
+       "name": "Platform",
+       "dir": "Hotel.Domain/Ports/Platform",
+       "blurb": "Clock, email, password hashing.",
+       "items": [
+        [
+         "IClock",
+         "interface",
+         "Hotel.Domain/Ports/Platform/IClock.cs",
+         "The current time, so tests can fix it."
+        ],
+        [
+         "IEmailSender",
+         "interface",
+         "Hotel.Domain/Ports/Platform/IEmailSender.cs",
+         "Sends an email, with optional attachments."
+        ],
+        [
+         "IPasswordHasher",
+         "interface",
+         "Hotel.Domain/Ports/Platform/IPasswordHasher.cs",
+         "Hashes and checks passwords."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "d-svc",
+     "name": "Services",
+     "dir": "Hotel.Domain/Services",
+     "blurb": "Pure rules with no state: pricing, password policy, email shape.",
+     "items": [
+      [
+       "EmailAddress",
+       "utility",
+       "Hotel.Domain/Services/EmailAddress.cs",
+       "An email address as this app stores it: trimmed, lower case, and with an @ in it."
+      ],
+      [
+       "PasswordPolicy",
+       "utility",
+       "Hotel.Domain/Services/PasswordPolicy.cs",
+       "The password rule, in one place, because the client sign-up and the staff form both need it."
+      ],
+      [
+       "StayPricing",
+       "utility",
+       "Hotel.Domain/Services/StayPricing.cs",
+       "What a stay costs."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "application",
+   "name": "Application",
+   "role": "One class per thing a user can do.",
+   "edu": "A use case loads aggregates through ports, asks the domain to change them, saves, and tells the outside world.",
+   "rule": "References Domain only.",
+   "roots": [
+    {
+     "id": "a-uc",
+     "name": "Use cases",
+     "dir": "Hotel.Application/UseCases",
+     "blurb": "Five contexts, 29 use cases.",
+     "items": [],
+     "kids": [
+      {
+       "id": "a-res",
+       "name": "Reservations",
+       "dir": "Hotel.Application/UseCases/Reservations",
+       "blurb": "Find, book, cancel, pay.",
+       "items": [
+        [
+         "BookRoom",
+         "use case",
+         "Hotel.Application/UseCases/Reservations/BookRoom.cs",
+         "Book this room for these dates."
+        ],
+        [
+         "BookingConfirmationEmail",
+         "value object",
+         "Hotel.Application/UseCases/Reservations/BookingConfirmationEmail.cs",
+         "The words of the booking confirmation email."
+        ],
+        [
+         "CancelReservation",
+         "use case",
+         "Hotel.Application/UseCases/Reservations/CancelReservation.cs",
+         "I changed my mind."
+        ],
+        [
+         "ChangeReservationStatus",
+         "use case",
+         "Hotel.Application/UseCases/Reservations/ChangeReservationStatus.cs",
+         "The back office moving a stay along: confirm, check in, check out, cancel."
+        ],
+        [
+         "FindAvailableRooms",
+         "use case",
+         "Hotel.Application/UseCases/Reservations/FindAvailableRooms.cs",
+         "Which rooms can I have for these dates? The availability question is answered by two ports: the reservation one knows which rooms are taken, the room one knows what is le"
+        ],
+        [
+         "GetReservationForClient",
+         "use case",
+         "Hotel.Application/UseCases/Reservations/GetReservationForClient.cs",
+         "The customer's own view of a booking."
+        ],
+        [
+         "GetReservationVoucher",
+         "use case",
+         "Hotel.Application/UseCases/Reservations/GetReservationVoucher.cs",
+         "The PDF voucher, and only for the guest who owns the booking."
+        ],
+        [
+         "ListReservationsForClient",
+         "use case",
+         "Hotel.Application/UseCases/Reservations/ListReservationsForClient.cs",
+         "My bookings, newest first."
+        ],
+        [
+         "RecordPayment",
+         "use case",
+         "Hotel.Application/UseCases/Reservations/RecordPayment.cs",
+         "The guest paid."
+        ],
+        [
+         "SearchReservations",
+         "use case",
+         "Hotel.Application/UseCases/Reservations/SearchReservations.cs",
+         "The back-office reservation list: filter, sort, page."
+        ]
+       ]
+      },
+      {
+       "id": "a-cli",
+       "name": "Clients",
+       "dir": "Hotel.Application/UseCases/Clients",
+       "blurb": "Register, sign in, manage.",
+       "items": [
+        [
+         "CreateClient",
+         "use case",
+         "Hotel.Application/UseCases/Clients/CreateClient.cs",
+         "A client created by the staff, from the back office."
+        ],
+        [
+         "DeleteClient",
+         "use case",
+         "Hotel.Application/UseCases/Clients/DeleteClient.cs",
+         "A client with bookings cannot be deleted: the reservation history has to stay readable."
+        ],
+        [
+         "RegisterClient",
+         "use case",
+         "Hotel.Application/UseCases/Clients/RegisterClient.cs",
+         "Signing up on the website."
+        ],
+        [
+         "SearchClients",
+         "use case",
+         "Hotel.Application/UseCases/Clients/SearchClients.cs",
+         "The back-office client list: filter by text, one page at a time."
+        ],
+        [
+         "SignInClient",
+         "use case",
+         "Hotel.Application/UseCases/Clients/SignInClient.cs",
+         "Signing in on the website."
+        ],
+        [
+         "UpdateClient",
+         "use case",
+         "Hotel.Application/UseCases/Clients/UpdateClient.cs",
+         "The back office fixing a client's name or phone number."
+        ]
+       ]
+      },
+      {
+       "id": "a-inv",
+       "name": "Inventory",
+       "dir": "Hotel.Application/UseCases/Inventory",
+       "blurb": "Rooms and room types.",
+       "items": [
+        [
+         "AddRoom",
+         "use case",
+         "Hotel.Application/UseCases/Inventory/AddRoom.cs",
+         "Adding a room to the hotel."
+        ],
+        [
+         "AddRoomType",
+         "use case",
+         "Hotel.Application/UseCases/Inventory/AddRoomType.cs",
+         "Adding a room type."
+        ],
+        [
+         "ChangeRoomTypePrice",
+         "use case",
+         "Hotel.Application/UseCases/Inventory/ChangeRoomTypePrice.cs",
+         "The nightly rate of an existing room type."
+        ],
+        [
+         "ListRoomTypes",
+         "use case",
+         "Hotel.Application/UseCases/Inventory/ListRoomTypes.cs",
+         "What the back office shows in the rooms tab: the room types and the rooms."
+        ],
+        [
+         "ListRooms",
+         "use case",
+         "Hotel.Application/UseCases/Inventory/ListRooms.cs",
+         "ListRooms."
+        ],
+        [
+         "SetRoomActive",
+         "use case",
+         "Hotel.Application/UseCases/Inventory/SetRoomActive.cs",
+         "Take a room out of service, or put it back."
+        ]
+       ]
+      },
+      {
+       "id": "a-stf",
+       "name": "Staff",
+       "dir": "Hotel.Application/UseCases/Staff",
+       "blurb": "Accounts.",
+       "items": [
+        [
+         "CreateStaff",
+         "use case",
+         "Hotel.Application/UseCases/Staff/CreateStaff.cs",
+         "Adding an employee."
+        ],
+        [
+         "DeleteStaff",
+         "use case",
+         "Hotel.Application/UseCases/Staff/DeleteStaff.cs",
+         "Deleting an employee is allowed, except for the last administrator: without one, nobody could manage the back office any more."
+        ],
+        [
+         "SearchStaff",
+         "use case",
+         "Hotel.Application/UseCases/Staff/SearchStaff.cs",
+         "SearchStaff."
+        ],
+        [
+         "SignInStaff",
+         "use case",
+         "Hotel.Application/UseCases/Staff/SignInStaff.cs",
+         "Signing in to the back office."
+        ]
+       ]
+      },
+      {
+       "id": "a-rep",
+       "name": "Reporting",
+       "dir": "Hotel.Application/UseCases/Reporting",
+       "blurb": "Dashboard, exports, import.",
+       "items": [
+        [
+         "BuildDashboard",
+         "use case",
+         "Hotel.Application/UseCases/Reporting/BuildDashboard.cs",
+         "The back-office dashboard: occupancy, arrivals and departures today, revenue over 30 days, and the alerts that need a human."
+        ],
+        [
+         "ExportReservationsCsv",
+         "use case",
+         "Hotel.Application/UseCases/Reporting/ExportReservationsCsv.cs",
+         "The reservation list as a CSV file."
+        ],
+        [
+         "ExportReservationsExcel",
+         "use case",
+         "Hotel.Application/UseCases/Reporting/ExportReservationsExcel.cs",
+         "The reservation list as an Excel workbook."
+        ],
+        [
+         "ImportRoomTypesCsv",
+         "use case",
+         "Hotel.Application/UseCases/Reporting/ImportRoomTypesCsv.cs",
+         "Importing room types from a CSV file."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "infrastructure",
+   "name": "Infrastructure",
+   "role": "The adapters: real tools behind the ports.",
+   "edu": "EF Core, QuestPDF, ClosedXML, SMTP and Resend live here and nowhere else. The composition root chooses which adapter fills which port.",
+   "rule": "References Application and Domain.",
+   "roots": [
+    {
+     "id": "i-per",
+     "name": "Persistence",
+     "dir": "Hotel.Infrastructure/Persistence",
+     "blurb": "EF Core: the DbContext, unit of work and seeding.",
+     "items": [
+      [
+       "DatabaseInitializer",
+       "adapter",
+       "Hotel.Infrastructure/Persistence/DatabaseInitializer.cs",
+       "The seeding the two screens used to do themselves, behind a port so they never touch a DbContext."
+      ],
+      [
+       "EfUnitOfWork",
+       "adapter",
+       "Hotel.Infrastructure/Persistence/EfUnitOfWork.cs",
+       "Saves the EF Core changes in one call."
+      ],
+      [
+       "HotelDbContext",
+       "config",
+       "Hotel.Infrastructure/Persistence/HotelDbContext.cs",
+       "The EF Core model: tables, indexes and how the aggregates map to them."
+      ]
+     ],
+     "kids": [
+      {
+       "id": "i-repo",
+       "name": "Repositories",
+       "dir": "Hotel.Infrastructure/Persistence/Repositories",
+       "blurb": "One adapter per repository port.",
+       "items": [
+        [
+         "ClientRepository",
+         "adapter",
+         "Hotel.Infrastructure/Persistence/Repositories/ClientRepository.cs",
+         "EF Core adapter for clients."
+        ],
+        [
+         "ReservationRepository",
+         "adapter",
+         "Hotel.Infrastructure/Persistence/Repositories/ReservationRepository.cs",
+         "The only adapter for the reservations table."
+        ],
+        [
+         "RoomRepository",
+         "adapter",
+         "Hotel.Infrastructure/Persistence/Repositories/RoomRepository.cs",
+         "EF Core adapter for rooms."
+        ],
+        [
+         "RoomTypeRepository",
+         "adapter",
+         "Hotel.Infrastructure/Persistence/Repositories/RoomTypeRepository.cs",
+         "EF Core adapter for room types."
+        ],
+        [
+         "UserRepository",
+         "adapter",
+         "Hotel.Infrastructure/Persistence/Repositories/UserRepository.cs",
+         "EF Core adapter for staff accounts."
+        ]
+       ]
+      },
+      {
+       "id": "i-q",
+       "name": "Queries",
+       "dir": "Hotel.Infrastructure/Persistence/Queries",
+       "blurb": "Read-side queries and the shared overlap filter.",
+       "items": [
+        [
+         "DashboardQueries",
+         "adapter",
+         "Hotel.Infrastructure/Persistence/Queries/DashboardQueries.cs",
+         "The dashboard's read adapter."
+        ],
+        [
+         "ReservationQueries",
+         "utility",
+         "Hotel.Infrastructure/Persistence/Queries/ReservationQueries.cs",
+         "The shared filter and overlap query that the repository and the report reader both run."
+        ],
+        [
+         "ReservationReportReader",
+         "adapter",
+         "Hotel.Infrastructure/Persistence/Queries/ReservationReportReader.cs",
+         "Turns reservations into flat export rows."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "i-mail",
+     "name": "Email",
+     "dir": "Hotel.Infrastructure/Email",
+     "blurb": "Log file, SMTP, Resend.",
+     "items": [
+      [
+       "FileEmailSender",
+       "adapter",
+       "Hotel.Infrastructure/Email/FileEmailSender.cs",
+       "ADAPTER for : appends each email to a log file."
+      ],
+      [
+       "ResendEmailSender",
+       "adapter",
+       "Hotel.Infrastructure/Email/ResendEmailSender.cs",
+       "Always writes the log file, then sends through the Resend API."
+      ],
+      [
+       "SmtpEmailSender",
+       "adapter",
+       "Hotel.Infrastructure/Email/SmtpEmailSender.cs",
+       "Always writes the log file, then also sends by SMTP."
+      ]
+     ]
+    },
+    {
+     "id": "i-doc",
+     "name": "Documents",
+     "dir": "Hotel.Infrastructure/Documents",
+     "blurb": "PDF with QR code, Excel, CSV.",
+     "items": [
+      [
+       "ClosedXmlReservationExporter",
+       "adapter",
+       "Hotel.Infrastructure/Documents/ClosedXmlReservationExporter.cs",
+       "The Excel writer: the same columns as the CSV, built with ClosedXML."
+      ],
+      [
+       "CsvReservationExporter",
+       "adapter",
+       "Hotel.Infrastructure/Documents/CsvReservationExporter.cs",
+       "The CSV writer."
+      ],
+      [
+       "QrCoderGenerator",
+       "service",
+       "Hotel.Infrastructure/Documents/QrCoderGenerator.cs",
+       "QR encoding with the QRCoder library."
+      ],
+      [
+       "QuestPdfVoucherGenerator",
+       "adapter",
+       "Hotel.Infrastructure/Documents/QuestPdfVoucherGenerator.cs",
+       "Booking voucher as a PDF with the reservation code encoded in a QR code."
+      ],
+      [
+       "RoomTypeCsvReader",
+       "adapter",
+       "Hotel.Infrastructure/Documents/RoomTypeCsvReader.cs",
+       "The room type CSV format: name,description,price,capacity, with the first line optionally a header."
+      ]
+     ]
+    },
+    {
+     "id": "i-sec",
+     "name": "Security",
+     "dir": "Hotel.Infrastructure/Security",
+     "blurb": "PBKDF2 password hashing.",
+     "items": [
+      [
+       "Pbkdf2PasswordHasher",
+       "adapter",
+       "Hotel.Infrastructure/Security/Pbkdf2PasswordHasher.cs",
+       "ADAPTER for : PBKDF2-SHA256 with a random salt per password."
+      ]
+     ]
+    },
+    {
+     "id": "i-time",
+     "name": "Time",
+     "dir": "Hotel.Infrastructure/Time",
+     "blurb": "The system clock.",
+     "items": [
+      [
+       "SystemClock",
+       "adapter",
+       "Hotel.Infrastructure/Time/SystemClock.cs",
+       "ADAPTER for : the real wall clock."
+      ]
+     ]
+    },
+    {
+     "id": "i-comp",
+     "name": "Composition",
+     "dir": "Hotel.Infrastructure/Composition",
+     "blurb": "AddHotel(...): ports to adapters, and the use cases.",
+     "items": [
+      [
+       "DependencyInjection",
+       "composition root",
+       "Hotel.Infrastructure/Composition/DependencyInjection.cs",
+       "The one place that plugs adapters into ports and registers every use case."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "screens",
+   "name": "Screens",
+   "role": "Driving adapters. They call the use cases.",
+   "edu": "Hotel.Web (MVC) and Hotel.Wpf (MVVM) only translate between a screen and a use case. They call AddHotel once at start-up.",
+   "rule": "References Application and Domain, and Infrastructure for AddHotel only.",
+   "roots": [
+    {
+     "id": "s-web",
+     "name": "Web controllers",
+     "dir": "Hotel.Web/Controllers",
+     "blurb": "The guest website.",
+     "items": [
+      [
+       "AccountController",
+       "boundary",
+       "Hotel.Web/Controllers/AccountController.cs",
+       "Register, sign in and sign out for guests."
+      ],
+      [
+       "BookingController",
+       "boundary",
+       "Hotel.Web/Controllers/BookingController.cs",
+       "Book a room, show the confirmation, download the voucher."
+      ],
+      [
+       "HomeController",
+       "boundary",
+       "Hotel.Web/Controllers/HomeController.cs",
+       "Home page and error page."
+      ],
+      [
+       "RoomsController",
+       "boundary",
+       "Hotel.Web/Controllers/RoomsController.cs",
+       "Lists the rooms that are free for the chosen dates."
+      ]
+     ]
+    },
+    {
+     "id": "s-wpf",
+     "name": "WPF view models",
+     "dir": "Hotel.Wpf/ViewModels",
+     "blurb": "The back-office window.",
+     "items": [
+      [
+       "CatalogViewModel",
+       "boundary",
+       "Hotel.Wpf/ViewModels/CatalogViewModel.cs",
+       "Room types and rooms: add, change price, switch on or off, import CSV."
+      ],
+      [
+       "ClientsViewModel",
+       "boundary",
+       "Hotel.Wpf/ViewModels/ClientsViewModel.cs",
+       "Clients: search, add, edit, delete."
+      ],
+      [
+       "DashboardViewModel",
+       "boundary",
+       "Hotel.Wpf/ViewModels/DashboardViewModel.cs",
+       "Shows the dashboard numbers and alerts."
+      ],
+      [
+       "ScopeRunner",
+       "service",
+       "Hotel.Wpf/ViewModels/Infrastructure.cs",
+       "Runs each button click in its own DI scope and shows errors in a dialog."
+      ],
+      [
+       "LoginViewModel",
+       "boundary",
+       "Hotel.Wpf/ViewModels/LoginViewModel.cs",
+       "Staff sign-in."
+      ],
+      [
+       "ReservationsViewModel",
+       "boundary",
+       "Hotel.Wpf/ViewModels/ReservationsViewModel.cs",
+       "The reservation list: search, status moves, payments, exports."
+      ],
+      [
+       "StaffViewModel",
+       "boundary",
+       "Hotel.Wpf/ViewModels/StaffViewModel.cs",
+       "Employees: search, add, delete."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "gen": [
+  {
+   "id": "g-app-dom",
+   "from": "application",
+   "to": "domain",
+   "kind": "v",
+   "x": 0.3,
+   "label": "uses ports and models",
+   "title": "Application to Domain",
+   "body": "Every use case imports domain models and port interfaces.",
+   "list": [
+    "Hotel.Application.UseCases -> Hotel.Domain.Models",
+    "Hotel.Application.UseCases -> Hotel.Domain.Ports"
+   ],
+   "why": "The use case says what must happen. The domain says what is allowed."
+  },
+  {
+   "id": "g-inf-app",
+   "from": "infrastructure",
+   "to": "application",
+   "kind": "v",
+   "x": 0.7,
+   "label": "registers use cases",
+   "title": "Infrastructure to Application",
+   "body": "Only the composition root imports the use cases, to register them.",
+   "list": [
+    "Hotel.Infrastructure.Composition -> Hotel.Application.UseCases"
+   ],
+   "why": "One call wires both screens, so a use case cannot be forgotten in one of them."
+  },
+  {
+   "id": "g-inf-dom",
+   "from": "infrastructure",
+   "to": "domain",
+   "kind": "R",
+   "bulge": 150,
+   "label": "implements ports",
+   "title": "Infrastructure to Domain",
+   "body": "Each adapter implements a port and maps domain models to storage, files or network calls.",
+   "list": [
+    "Hotel.Infrastructure.Persistence.Repositories -> Hotel.Domain.Ports.Persistence",
+    "Hotel.Infrastructure.Email -> Hotel.Domain.Ports.Platform"
+   ],
+   "why": "This is the inversion: the domain defines the contract and the outside obeys it."
+  },
+  {
+   "id": "g-scr-inf",
+   "from": "screens",
+   "to": "infrastructure",
+   "kind": "v",
+   "x": 0.5,
+   "label": "AddHotel only",
+   "title": "Screens to Infrastructure",
+   "body": "Program.cs and App.xaml.cs call AddHotel once. Nothing else crosses.",
+   "list": [
+    "Hotel.Web -> Hotel.Infrastructure.Composition",
+    "Hotel.Wpf -> Hotel.Infrastructure.Composition"
+   ],
+   "why": "The screens are the composition roots, so one of them has to know the adapters."
+  },
+  {
+   "id": "g-scr-app",
+   "from": "screens",
+   "to": "application",
+   "kind": "L",
+   "bulge": 80,
+   "label": "call use cases",
+   "title": "Screens to Application",
+   "body": "Controllers and view models take use cases in their constructors and call CallAsync.",
+   "list": [
+    "Hotel.Web.Controllers -> Hotel.Application.UseCases",
+    "Hotel.Wpf.ViewModels -> Hotel.Application.UseCases"
+   ],
+   "why": "A screen has no rules of its own."
+  }
+ ],
+ "edges": [
+  {
+   "id": "e-uc-ports",
+   "from": [
+    "a-uc",
+    "a-res",
+    "a-cli",
+    "a-inv",
+    "a-stf",
+    "a-rep"
+   ],
+   "to": [
+    "d-ports",
+    "d-pp",
+    "d-pd",
+    "d-pl"
+   ],
+   "label": "needs",
+   "title": "Use cases need ports",
+   "body": "Use cases are given port interfaces by constructor and never name an adapter.",
+   "list": [
+    "Hotel.Application.UseCases -> Hotel.Domain.Ports.Persistence",
+    "Hotel.Application.UseCases -> Hotel.Domain.Ports.Platform"
+   ],
+   "why": "So a use case runs in a test with fakes or in-memory SQLite."
+  },
+  {
+   "id": "e-uc-models",
+   "from": [
+    "a-res",
+    "a-cli",
+    "a-inv",
+    "a-stf"
+   ],
+   "to": [
+    "d-models",
+    "d-res",
+    "d-cli",
+    "d-inv",
+    "d-stf"
+   ],
+   "label": "drives",
+   "title": "Use cases drive models",
+   "body": "A use case calls methods such as Reservation.Book and Reservation.Cancel.",
+   "list": [
+    "Hotel.Application.UseCases.Reservations -> Hotel.Domain.Models.Reservations"
+   ],
+   "why": "The rule is written once, in the model."
+  },
+  {
+   "id": "e-repo-ports",
+   "from": [
+    "i-repo",
+    "i-q",
+    "i-per"
+   ],
+   "to": [
+    "d-pp"
+   ],
+   "label": "implements",
+   "title": "Persistence adapters implement persistence ports",
+   "body": "Each repository class implements one port interface.",
+   "list": [
+    "Hotel.Infrastructure.Persistence.Repositories -> Hotel.Domain.Ports.Persistence"
+   ],
+   "why": "EF Core stays inside this folder."
+  },
+  {
+   "id": "e-out-ports",
+   "from": [
+    "i-mail",
+    "i-doc",
+    "i-sec",
+    "i-time"
+   ],
+   "to": [
+    "d-pd",
+    "d-pl"
+   ],
+   "label": "implements",
+   "title": "Platform adapters implement platform ports",
+   "body": "Email, PDF, Excel, CSV, hashing and clock adapters each fill one port.",
+   "list": [
+    "Hotel.Infrastructure.Email -> Hotel.Domain.Ports.Platform",
+    "Hotel.Infrastructure.Documents -> Hotel.Domain.Ports.Documents"
+   ],
+   "why": "A provider swap is a new class and one line in the composition root."
+  },
+  {
+   "id": "e-web-uc",
+   "from": [
+    "s-web",
+    "s-wpf"
+   ],
+   "to": [
+    "a-uc",
+    "a-res",
+    "a-cli",
+    "a-inv",
+    "a-stf",
+    "a-rep"
+   ],
+   "label": "calls",
+   "title": "Screens call use cases",
+   "body": "Controllers and view models receive use cases from dependency injection.",
+   "list": [
+    "Hotel.Web.Controllers -> Hotel.Application.UseCases.Reservations"
+   ],
+   "why": "Both screens share the same rules."
+  }
+ ],
+ "start": {
+  "title": "Hotel Atlas: one core, two screens",
+  "body": [
+   "Hotel.Domain holds the rules and every port. It imports nothing.",
+   "Hotel.Application has one class per use case.",
+   "Hotel.Infrastructure has one adapter per port.",
+   "Hotel.Web and Hotel.Wpf are the two screens."
+  ],
+  "why": "Because arrows point inward, the database, the email provider and the screens can change without touching a rule. A test checks it."
+ }
+}

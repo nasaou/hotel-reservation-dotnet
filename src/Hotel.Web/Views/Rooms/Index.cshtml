@@ -1,4 +1,4 @@
-@model List<Hotel.Domain.Inventory.Room>
+@model List<Hotel.Domain.Models.Inventory.Room>
 @{ ViewData["Title"] = "Available rooms"; DateOnly inD = ViewBag.CheckIn, outD = ViewBag.CheckOut; int guests = ViewBag.Guests; int nights = outD.DayNumber - inD.DayNumber; }
 <h2 class="mt-4 mb-1">Available rooms</h2>
 <div class="summary">

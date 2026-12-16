@@ -1,4 +1,4 @@
-using Hotel.Application.Staff;
+using Hotel.Application.UseCases.Staff;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Wpf.ViewModels;

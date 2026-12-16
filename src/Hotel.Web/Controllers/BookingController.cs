@@ -1,6 +1,6 @@
 using System.Security.Claims;
-using Hotel.Application.Reservations;
-using Hotel.Domain.Reservations;
+using Hotel.Application.UseCases.Reservations;
+using Hotel.Domain.Models.Reservations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

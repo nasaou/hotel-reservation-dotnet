@@ -1,5 +1,5 @@
-using System.Windows;
 using System.Windows.Controls;
+using System.Windows;
 using Hotel.Wpf.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
