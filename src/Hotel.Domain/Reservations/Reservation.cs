@@ -1,3 +1,5 @@
+using Hotel.Domain.Clients;
+using Hotel.Domain.Inventory;
 using Hotel.Domain;
 
 namespace Hotel.Domain.Reservations;

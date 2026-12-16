@@ -1,4 +1,4 @@
-using Hotel.Application;
+using Hotel.Application.Staff;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Wpf.ViewModels;
@@ -18,7 +18,7 @@ public class LoginViewModel : ViewModelBase
         _run = run;
         LoginCommand = new RelayCommand(async () =>
         {
-            var user = await _run.RunAsync(sp => sp.GetRequiredService<StaffService>().AuthenticateAsync(Email, GetPassword?.Invoke() ?? ""));
+            var user = await _run.RunAsync(sp => sp.GetRequiredService<SignInStaff>().CallAsync(Email, GetPassword?.Invoke() ?? ""));
             if (user == null) { Error = "Wrong email or password."; log.Info("Failed login for " + Email); return; }
             log.Info("Login " + user.Email); Close?.Invoke(true);
         });

@@ -1,7 +1,10 @@
 using Hotel.Application;
 using Hotel.Application.Abstractions;
+using Hotel.Application.Clients;
 using Hotel.Application.Reservations;
 using Hotel.Domain;
+using Hotel.Domain.Clients;
+using Hotel.Domain.Inventory;
 using Hotel.Domain.Reservations;
 using Hotel.Infrastructure;
 using Microsoft.Data.Sqlite;
@@ -36,10 +39,11 @@ public class BookingTests : IDisposable
         _conn.Open();
         _db = new HotelDbContext(new DbContextOptionsBuilder<HotelDbContext>().UseSqlite(_conn).Options);
         _db.Database.EnsureCreated();
-        var t = new RoomType { Name = "Double", PricePerNight = 100m, Capacity = 2 };
+        var t = RoomType.Create("Double", "", 100m, 2);
         _db.RoomTypes.Add(t);
-        _db.Rooms.Add(new Room { Number = "101", RoomType = t });
-        _db.Clients.Add(new Client { Email = "a@b.c", FullName = "A" });
+        _db.SaveChanges();                       // the room needs the type id
+        _db.Rooms.Add(Room.Create("101", t.Id));
+        _db.Clients.Add(Client.Register("a@b.c", "A", "", "not-a-real-hash"));
         _db.SaveChanges();
 
         var rooms = new RoomRepository(_db);
@@ -192,34 +196,38 @@ public class ReservationDomainTests
     }
 }
 
-public class ClientAccountServiceTests : IDisposable
+public class ClientAccountTests : IDisposable
 {
     private readonly SqliteConnection _conn = new("DataSource=:memory:");
     private readonly HotelDbContext _db;
-    private readonly ClientAccountService _svc;
+    private readonly RegisterClient _register;
+    private readonly SignInClient _signIn;
 
-    public ClientAccountServiceTests()
+    public ClientAccountTests()
     {
         _conn.Open();
         _db = new HotelDbContext(new DbContextOptionsBuilder<HotelDbContext>().UseSqlite(_conn).Options);
         _db.Database.EnsureCreated();
-        _svc = new ClientAccountService(new ClientRepository(_db), new Pbkdf2PasswordHasher(), new EfUnitOfWork(_db));
+        var clients = new ClientRepository(_db);
+        var hasher = new Pbkdf2PasswordHasher();
+        _register = new RegisterClient(clients, hasher, new EfUnitOfWork(_db));
+        _signIn = new SignInClient(clients, hasher);
     }
 
     [Fact] public async Task Register_then_login_works_and_password_is_not_stored_in_clear()
     {
-        var c = await _svc.RegisterAsync(" Sam@Test.com ", "Sam", "0600", "secret123");
+        var c = await _register.CallAsync(" Sam@Test.com ", "Sam", "0600", "secret123");
         Assert.Equal("sam@test.com", c.Email);
         Assert.DoesNotContain("secret123", c.PasswordHash);
-        Assert.NotNull(await _svc.LoginAsync("sam@test.com", "secret123"));
-        Assert.Null(await _svc.LoginAsync("sam@test.com", "wrong-password"));
+        Assert.NotNull(await _signIn.CallAsync("sam@test.com", "secret123"));
+        Assert.Null(await _signIn.CallAsync("sam@test.com", "wrong-password"));
     }
 
     [Fact] public async Task Duplicate_email_and_weak_password_are_rejected()
     {
-        await _svc.RegisterAsync("a@b.c", "A", "1", "secret123");
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.RegisterAsync("A@B.C", "A", "1", "secret123"));
-        await Assert.ThrowsAsync<ArgumentException>(() => _svc.RegisterAsync("x@y.z", "X", "1", "short"));
+        await _register.CallAsync("a@b.c", "A", "1", "secret123");
+        await Assert.ThrowsAsync<RuleViolation>(() => _register.CallAsync("A@B.C", "A", "1", "secret123"));
+        await Assert.ThrowsAsync<InvalidRequest>(() => _register.CallAsync("x@y.z", "X", "1", "short"));
     }
 
     [Fact] public void Hasher_uses_random_salt()

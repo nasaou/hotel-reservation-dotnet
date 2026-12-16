@@ -1,7 +1,9 @@
-using Hotel.Domain;
+namespace Hotel.Domain.Inventory.Ports;
 
-namespace Hotel.Application.Abstractions;
-
+/// <summary>
+/// One port per aggregate: every room type read and write the use cases need lives here, so
+/// there is exactly one adapter for the room types table.
+/// </summary>
 public interface IRoomTypeRepository
 {
     Task<List<RoomType>> ListAsync(CancellationToken ct = default);

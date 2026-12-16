@@ -11,7 +11,7 @@ public class RoomsController(FindAvailableRooms find) : Controller
         var inD = checkIn ?? DateOnly.FromDateTime(DateTime.Today).AddDays(1);
         var outD = checkOut ?? inD.AddDays(2);
         ViewBag.CheckIn = inD; ViewBag.CheckOut = outD; ViewBag.Guests = guests;
-        if (outD <= inD) { ViewBag.Error = "Check-out must be after check-in."; return View(new List<Domain.Room>()); }
+        if (outD <= inD) { ViewBag.Error = "Check-out must be after check-in."; return View(new List<Hotel.Domain.Inventory.Room>()); }
         return View(await find.CallAsync(StayPeriod.Create(inD, outD), guests: guests));
     }
 }

@@ -1,7 +1,14 @@
-using Hotel.Application;
 using Hotel.Application.Abstractions;
+using Hotel.Application.Clients;
+using Hotel.Application.Inventory;
+using Hotel.Application.Reporting;
 using Hotel.Application.Reservations;
+using Hotel.Application.Staff;
+using Hotel.Domain.Clients.Ports;
+using Hotel.Domain.Inventory.Ports;
+using Hotel.Domain.Reporting.Ports;
 using Hotel.Domain.Reservations.Ports;
+using Hotel.Domain.Staff.Ports;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -24,13 +31,14 @@ public static class DependencyInjection
                 o.UseSqlite($"Data Source={sqlitePath}");
         });
 
-        // One adapter per aggregate. Each one implements the whole port for its table.
+        // ---- adapters, one per port -------------------------------------------------------
         s.AddScoped<IRoomRepository, RoomRepository>();
+        s.AddScoped<IRoomTypeRepository, RoomTypeRepository>();
         s.AddScoped<IReservationRepository, ReservationRepository>();
         s.AddScoped<IClientRepository, ClientRepository>();
         s.AddScoped<IUserRepository, UserRepository>();
-        s.AddScoped<IRoomTypeRepository, RoomTypeRepository>();
-        s.AddScoped<IPaymentRepository, PaymentRepository>();
+        s.AddScoped<IDashboardQueries, DashboardQueries>();
+        s.AddScoped<IReservationReportReader, ReservationReportReader>();
         s.AddScoped<IUnitOfWork, EfUnitOfWork>();
 
         s.AddSingleton<IClock, SystemClock>();
@@ -55,9 +63,11 @@ public static class DependencyInjection
         s.AddSingleton<QrCoderGenerator>();
         s.AddSingleton<IVoucherGenerator, QuestPdfVoucherGenerator>();
         s.AddSingleton<IReservationExcelExporter, ClosedXmlReservationExporter>();
+        s.AddSingleton<IReservationCsvExporter, CsvReservationExporter>();
+        s.AddSingleton<IRoomTypeCsvReader, RoomTypeCsvReader>();
         s.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
 
-        // Reservations: one class per use case, resolved by the screens.
+        // ---- use cases, one class per operation ------------------------------------------
         s.AddScoped<FindAvailableRooms>();
         s.AddScoped<BookRoom>();
         s.AddScoped<CancelReservation>();
@@ -68,13 +78,29 @@ public static class DependencyInjection
         s.AddScoped<ListReservationsForClient>();
         s.AddScoped<GetReservationVoucher>();
 
-        // The rest of the app, still on the service-per-area shape.
-        s.AddScoped<StaffService>();
-        s.AddScoped<ClientAdminService>();
-        s.AddScoped<CatalogService>();
-        s.AddScoped<DashboardService>();
-        s.AddScoped<DataExchangeService>();
-        s.AddScoped<ClientAccountService>();
+        s.AddScoped<RegisterClient>();
+        s.AddScoped<SignInClient>();
+        s.AddScoped<CreateClient>();
+        s.AddScoped<UpdateClient>();
+        s.AddScoped<DeleteClient>();
+        s.AddScoped<SearchClients>();
+
+        s.AddScoped<ListRoomTypes>();
+        s.AddScoped<ListRooms>();
+        s.AddScoped<AddRoomType>();
+        s.AddScoped<ChangeRoomTypePrice>();
+        s.AddScoped<AddRoom>();
+        s.AddScoped<SetRoomActive>();
+
+        s.AddScoped<CreateStaff>();
+        s.AddScoped<SignInStaff>();
+        s.AddScoped<SearchStaff>();
+        s.AddScoped<DeleteStaff>();
+
+        s.AddScoped<BuildDashboard>();
+        s.AddScoped<ExportReservationsCsv>();
+        s.AddScoped<ExportReservationsExcel>();
+        s.AddScoped<ImportRoomTypesCsv>();
         return s;
     }
 }

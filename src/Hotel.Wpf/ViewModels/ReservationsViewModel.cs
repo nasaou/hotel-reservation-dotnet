@@ -1,5 +1,5 @@
 using System.Collections.ObjectModel;
-using Hotel.Application;
+using Hotel.Application.Reporting;
 using Hotel.Application.Reservations;
 using Hotel.Domain.Reservations;
 using Microsoft.Extensions.DependencyInjection;
@@ -56,13 +56,13 @@ public class ReservationsViewModel : ViewModelBase
         ExportCsvCommand = new RelayCommand(async () =>
         {
             var path = _dlg.SaveFile("CSV|*.csv", "reservations.csv"); if (path == null) return;
-            var csv = await _run.RunAsync(sp => sp.GetRequiredService<DataExchangeService>().ExportReservationsCsvAsync(Query));
+            var csv = await _run.RunAsync(sp => sp.GetRequiredService<ExportReservationsCsv>().CallAsync(Query));
             if (csv != null) { await System.IO.File.WriteAllTextAsync(path, csv); _dlg.Info("Exported to " + path); }
         });
         ExportExcelCommand = new RelayCommand(async () =>
         {
             var path = _dlg.SaveFile("Excel|*.xlsx", "reservations.xlsx"); if (path == null) return;
-            var bytes = await _run.RunAsync(sp => sp.GetRequiredService<DataExchangeService>().ExportReservationsExcelAsync(Query));
+            var bytes = await _run.RunAsync(sp => sp.GetRequiredService<ExportReservationsExcel>().CallAsync(Query));
             if (bytes != null) { await System.IO.File.WriteAllBytesAsync(path, bytes); _dlg.Info("Exported to " + path); }
         });
     }

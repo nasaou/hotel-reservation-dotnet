@@ -1,5 +1,8 @@
 using Hotel.Application.Abstractions;
-using Hotel.Domain;
+using Hotel.Domain.Clients;
+using Hotel.Domain.Clients.Ports;
+using Hotel.Domain.Inventory;
+using Hotel.Domain.Inventory.Ports;
 using Hotel.Domain.Reservations;
 using Hotel.Domain.Reservations.Ports;
 

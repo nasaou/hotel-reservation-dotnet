@@ -26,22 +26,22 @@ A hotel needs two programs that share the same brain: a **desktop back office** 
 
 Think of an onion. The **centre** (Domain) holds the pure business rules and knows nothing about databases or screens. Around it the **Application** layer describes the use cases ("book a room", "record a payment") and lists what it needs from the outside as **ports** (interfaces such as `IEmailSender`). The **Infrastructure** layer plugs real tools into those ports: SQLite through EF Core, QuestPDF for PDFs, QRCoder for QR codes, ClosedXML for Excel, a log file or SMTP for email. The two screens (**Hotel.Web** and **Hotel.Wpf**) sit on the outside and only call the use cases.
 
-Reservations are the first slice laid out that way: `Hotel.Domain/Reservations` holds the aggregate, its value objects and the ports, `Hotel.Application/Reservations` holds one class per use case, and the repository, the PDF, the Excel and the email adapters stay in Infrastructure. The rest of the app still follows the older service-per-area shape.
+Every context is laid out that way: `Hotel.Domain/Reservations`, `/Clients`, `/Inventory` (rooms and room types), `/Staff` and `/Reporting` hold the aggregates, the value objects and the ports; `Hotel.Application` holds one class per use case in the matching folder; the repositories, the CSV and Excel writers, the CSV reader, the PDF voucher and the email sender are the adapters in Infrastructure. Nothing outside Infrastructure knows EF Core exists.
 
 The rule: **arrows point inward only**. Because of that you can swap SQLite for another database, or the PDF library for another one, without touching a single business rule, and every rule can be tested without a screen or a database.
 
 | Project | Role |
 |---|---|
-| `Hotel.Domain` | Entities (Client, Room, RoomType, AppUser) and the reservation slice: the `Reservation` aggregate, `Payment`, the `StayPeriod` and `ReservationCode` value objects, the lifecycle table and the price rule |
-| `Hotel.Application` | One class per reservation use case (BookRoom, CancelReservation, RecordPayment, SearchReservations, ...), the older services (ClientAccount, Staff, ClientAdmin, Catalog, Dashboard, DataExchange), plus the ports |
-| `Hotel.Infrastructure` | EF Core + SQLite, PBKDF2 password hashing, QuestPDF + QRCoder voucher, ClosedXML, email (log file or SMTP), `AddHotel(...)` wiring |
+| `Hotel.Domain` | The aggregates (`Reservation`, `Client`, `Room`, `RoomType`, `AppUser`), their value objects (`StayPeriod`, `ReservationCode`), the rules they own (lifecycle, pricing, prices and capacity, email and password shape) and the ports |
+| `Hotel.Application` | One class per use case (BookRoom, RecordPayment, RegisterClient, AddRoomType, CreateStaff, BuildDashboard, ExportReservationsCsv, ...) plus the capability ports (clock, email, password hashing, voucher, CSV and Excel writers, CSV reader) |
+| `Hotel.Infrastructure` | The adapters: EF Core repositories and the dashboard and report queries, PBKDF2 password hashing, QuestPDF + QRCoder voucher, ClosedXML and CSV writers, CSV reader, email (log file, SMTP or Resend), `AddHotel(...)` wiring |
 | `Hotel.Web` | MVC front office, cookie authentication, Bootstrap |
 | `Hotel.Wpf` | WPF back office, MVVM, thin views |
 | `Hotel.Tests` | xUnit tests on an in-memory SQLite database |
 
 ### SOLID, in plain words
 
-- **S (one job each):** one service per business area. Controllers and view models only translate between a screen and a service.
+- **S (one job each):** one class per use case. Controllers and view models only translate between a screen and a use case.
 - **O (extend without editing):** a new email channel is a new class behind `IEmailSender`. That is exactly how SMTP was added.
 - **L and I (small, honest interfaces):** tiny ports such as `IClock` and `IPasswordHasher`, so a test double behaves like the real thing.
 - **D (depend on abstractions):** Application defines the interfaces, Infrastructure implements them, and each app wires them together once at startup.
@@ -67,7 +67,7 @@ A reservation moves forward only: Pending, Confirmed, CheckedIn, CheckedOut. It 
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tests-dark.svg"><img alt="Test count per milestone: 9, 11, 22, 24, 26, 32" src="docs/images/tests.svg" width="100%"></picture></p>
 
-42 automated tests pass. They cover the reservation aggregate's own rules (dates, code shape, balance, lifecycle), overlap rules, booking, the voucher and QR (the QR decodes to the reservation code), owner-only access, staff, catalog, payments, status rules, search/sort/paging, dashboard alerts, CSV and Excel export, CSV import and SMTP failure handling. Security basics: salted PBKDF2 password hashes, anti-forgery tokens, owner-only vouchers, and CSV export that neutralises spreadsheet formulas.
+51 automated tests pass. They cover the rules the aggregates own (stay dates, code shape, balance, lifecycle, room prices and capacity, email and password shape), overlap rules, booking, the voucher and QR (the QR decodes to the reservation code), owner-only access, staff, catalog, payments, status rules, search/sort/paging, dashboard alerts, CSV and Excel export, CSV import and SMTP failure handling. Security basics: salted PBKDF2 password hashes, anti-forgery tokens, owner-only vouchers, and CSV export that neutralises spreadsheet formulas.
 
 ## How to run (simple steps)
 

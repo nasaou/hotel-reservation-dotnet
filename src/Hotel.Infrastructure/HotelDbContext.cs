@@ -1,5 +1,7 @@
-using Hotel.Domain;
+using Hotel.Domain.Clients;
+using Hotel.Domain.Inventory;
 using Hotel.Domain.Reservations;
+using Hotel.Domain.Staff;
 using Microsoft.EntityFrameworkCore;
 
 namespace Hotel.Infrastructure;

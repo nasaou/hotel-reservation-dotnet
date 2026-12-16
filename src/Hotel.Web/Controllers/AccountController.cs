@@ -1,12 +1,12 @@
 using System.Security.Claims;
-using Hotel.Application;
+using Hotel.Application.Clients;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Hotel.Web.Controllers;
 
-public class AccountController(ClientAccountService accounts) : Controller
+public class AccountController(RegisterClient register, SignInClient signIn) : Controller
 {
     [HttpGet] public IActionResult Register() => View();
 
@@ -15,7 +15,7 @@ public class AccountController(ClientAccountService accounts) : Controller
     {
         try
         {
-            var c = await accounts.RegisterAsync(email ?? "", fullName ?? "", phone ?? "", password ?? "");
+            var c = await register.CallAsync(email ?? "", fullName ?? "", phone ?? "", password ?? "");
             await SignIn(c.Id, c.FullName);
             return RedirectToAction("Index", "Home");
         }
@@ -28,7 +28,7 @@ public class AccountController(ClientAccountService accounts) : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(string email, string password, string? returnUrl)
     {
-        var c = await accounts.LoginAsync(email ?? "", password ?? "");
+        var c = await signIn.CallAsync(email ?? "", password ?? "");
         if (c == null) { ViewBag.Error = "Wrong email or password."; ViewBag.ReturnUrl = returnUrl; return View(); }
         await SignIn(c.Id, c.FullName);
         return Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl!) : RedirectToAction("Index", "Home");

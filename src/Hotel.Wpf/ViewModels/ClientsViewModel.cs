@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
-using Hotel.Application;
-using Hotel.Domain;
+using Hotel.Application.Clients;
+using Hotel.Domain.Clients;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Wpf.ViewModels;
@@ -26,24 +26,24 @@ public class ClientsViewModel : ViewModelBase
         SearchCommand = new RelayCommand(Load);
         AddCommand = new RelayCommand(async () =>
         {
-            if (await _run.RunAsync(sp => sp.GetRequiredService<ClientAdminService>().CreateAsync(Email, FullName, Phone)) != null)
+            if (await _run.RunAsync(sp => sp.GetRequiredService<CreateClient>().CallAsync(Email, FullName, Phone)) != null)
             { Email = FullName = Phone = ""; await Load(); }
         });
         UpdateCommand = new RelayCommand(async () =>
         {
             if (Selected == null) return; var id = Selected.Id;
-            if (await _run.RunAsync(sp => sp.GetRequiredService<ClientAdminService>().UpdateAsync(id, FullName, Phone))) await Load();
+            if (await _run.RunAsync(sp => sp.GetRequiredService<UpdateClient>().CallAsync(id, FullName, Phone))) await Load();
         }, () => Selected != null);
         DeleteCommand = new RelayCommand(async () =>
         {
             if (Selected == null) return; var id = Selected.Id;
-            if (await _run.RunAsync(sp => sp.GetRequiredService<ClientAdminService>().DeleteAsync(id))) await Load();
+            if (await _run.RunAsync(sp => sp.GetRequiredService<DeleteClient>().CallAsync(id))) await Load();
         }, () => Selected != null);
     }
 
     public async Task Load()
     {
-        var page = await _run.RunAsync(sp => sp.GetRequiredService<ClientAdminService>().SearchAsync(string.IsNullOrWhiteSpace(Search) ? null : Search, 1, 200));
+        var page = await _run.RunAsync(sp => sp.GetRequiredService<SearchClients>().CallAsync(Search, 1, 200));
         Clients.Clear(); foreach (var c in page?.Items ?? Array.Empty<Client>()) Clients.Add(c);
     }
 }

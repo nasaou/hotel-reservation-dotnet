@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
-using Hotel.Application;
-using Hotel.Domain;
+using Hotel.Application.Inventory;
+using Hotel.Application.Reporting;
+using Hotel.Domain.Inventory;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Wpf.ViewModels;
@@ -33,26 +34,26 @@ public class CatalogViewModel : ViewModelBase
         {
             if (!decimal.TryParse(TypePrice, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var price) || !int.TryParse(TypeCapacity, out var cap))
             { _dlg.Error("Price and capacity must be numbers."); return; }
-            if (await _run.RunAsync(sp => sp.GetRequiredService<CatalogService>().AddTypeAsync(TypeName, TypeDesc, price, cap, null)) != null)
+            if (await _run.RunAsync(sp => sp.GetRequiredService<AddRoomType>().CallAsync(TypeName, TypeDesc, price, cap, null)) != null)
             { TypeName = TypeDesc = TypePrice = ""; await Load(); }
         });
         AddRoomCommand = new RelayCommand(async () =>
         {
             if (SelectedType == null) { _dlg.Error("Select a room type first."); return; }
             var t = SelectedType.Id;
-            if (await _run.RunAsync(sp => sp.GetRequiredService<CatalogService>().AddRoomAsync(RoomNumber, t)) != null) { RoomNumber = ""; await Load(); }
+            if (await _run.RunAsync(sp => sp.GetRequiredService<AddRoom>().CallAsync(RoomNumber, t)) != null) { RoomNumber = ""; await Load(); }
         });
         ToggleRoomCommand = new RelayCommand(async () =>
         {
             if (SelectedRoom == null) return;
             var r = SelectedRoom;
-            if (await _run.RunAsync(sp => sp.GetRequiredService<CatalogService>().SetRoomActiveAsync(r.Number, !r.IsActive))) await Load();
+            if (await _run.RunAsync(sp => sp.GetRequiredService<SetRoomActive>().CallAsync(r.Number, !r.IsActive))) await Load();
         }, () => SelectedRoom != null);
         ImportCsvCommand = new RelayCommand(async () =>
         {
             var path = _dlg.OpenFile("CSV|*.csv"); if (path == null) return;
             var csv = await System.IO.File.ReadAllTextAsync(path);
-            var res = await _run.RunAsync(sp => sp.GetRequiredService<DataExchangeService>().ImportRoomTypesCsvAsync(csv));
+            var res = await _run.RunAsync(sp => sp.GetRequiredService<ImportRoomTypesCsv>().CallAsync(csv));
             if (res == null) return;
             _dlg.Info($"Added {res.Added}, skipped {res.Skipped} existing, {res.Errors.Count} bad line(s)." + (res.Errors.Count > 0 ? "\n" + string.Join("\n", res.Errors) : ""));
             await Load();
@@ -61,8 +62,8 @@ public class CatalogViewModel : ViewModelBase
 
     public async Task Load()
     {
-        var types = await _run.RunAsync(sp => sp.GetRequiredService<CatalogService>().ListTypesAsync());
-        var rooms = await _run.RunAsync(sp => sp.GetRequiredService<CatalogService>().ListRoomsAsync());
+        var types = await _run.RunAsync(sp => sp.GetRequiredService<ListRoomTypes>().CallAsync());
+        var rooms = await _run.RunAsync(sp => sp.GetRequiredService<ListRooms>().CallAsync());
         Types.Clear(); foreach (var t in types ?? new()) Types.Add(t);
         Rooms.Clear(); foreach (var r in rooms ?? new()) Rooms.Add(r);
     }

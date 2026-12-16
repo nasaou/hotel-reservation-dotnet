@@ -1,5 +1,5 @@
-using Hotel.Application;
-using Hotel.Application.Abstractions;
+using Hotel.Domain.Clients;
+using Hotel.Domain.Clients.Ports;
 using Hotel.Domain;
 using Microsoft.EntityFrameworkCore;
 

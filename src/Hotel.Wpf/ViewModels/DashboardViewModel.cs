@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
-using Hotel.Application;
+using Hotel.Application.Reporting;
+using Hotel.Domain.Reporting;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Wpf.ViewModels;
@@ -18,10 +19,10 @@ public class DashboardViewModel : ViewModelBase
     {
         RefreshCommand = new RelayCommand(async () =>
         {
-            var s = await run.RunAsync(sp => sp.GetRequiredService<DashboardService>().GetStatsAsync());
-            var a = await run.RunAsync(sp => sp.GetRequiredService<DashboardService>().GetAlertsAsync());
-            Stats = s;
-            Alerts.Clear(); foreach (var x in a ?? new()) Alerts.Add(x);
+            var report = await run.RunAsync(sp => sp.GetRequiredService<BuildDashboard>().CallAsync());
+            if (report == null) return;
+            Stats = report.Stats;
+            Alerts.Clear(); foreach (var a in report.Alerts) Alerts.Add(a);
         });
     }
 }
