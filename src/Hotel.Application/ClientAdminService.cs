@@ -6,7 +6,7 @@ namespace Hotel.Application;
 /// Back-office CRUD for customers. A client who has reservations cannot be deleted (history must stay).
 public class ClientAdminService(IClientRepository clients, IPasswordHasher hasher, IUnitOfWork uow)
 {
-    public Task<PagedResult<Client>> SearchAsync(string? text, int page = 1, int pageSize = 20, CancellationToken ct = default)
+    public Task<Page<Client>> SearchAsync(string? text, int page = 1, int pageSize = 20, CancellationToken ct = default)
         => clients.SearchAsync(text, page, pageSize, ct);
 
     public async Task<Client> CreateAsync(string email, string fullName, string phone, CancellationToken ct = default)

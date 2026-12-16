@@ -1,8 +1,6 @@
 namespace Hotel.Domain;
 
 public enum UserRole { Admin, Employee }
-public enum ReservationStatus { Pending, Confirmed, CheckedIn, CheckedOut, Cancelled }
-public enum PaymentMethod { Cash, Card, Transfer }
 
 /// Back-office staff account.
 public class AppUser
@@ -41,31 +39,4 @@ public class Room
     public int RoomTypeId { get; set; }
     public RoomType? RoomType { get; set; }
     public bool IsActive { get; set; } = true;
-}
-
-public class Reservation
-{
-    public int Id { get; set; }
-    public string Code { get; set; } = "";
-    public int ClientId { get; set; }
-    public Client? Client { get; set; }
-    public int RoomId { get; set; }
-    public Room? Room { get; set; }
-    public DateOnly CheckIn { get; set; }
-    public DateOnly CheckOut { get; set; }   // exclusive
-    public decimal TotalPrice { get; set; }
-    public ReservationStatus Status { get; set; } = ReservationStatus.Pending;
-    public DateTime CreatedAtUtc { get; set; }
-    public List<Payment> Payments { get; set; } = new();
-
-    public int Nights => CheckOut.DayNumber - CheckIn.DayNumber;
-}
-
-public class Payment
-{
-    public int Id { get; set; }
-    public int ReservationId { get; set; }
-    public decimal Amount { get; set; }
-    public PaymentMethod Method { get; set; }
-    public DateTime PaidAtUtc { get; set; }
 }

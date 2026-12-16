@@ -26,7 +26,7 @@ public class StaffService(IUserRepository users, IPasswordHasher hasher, IUnitOf
         return u != null && hasher.Verify(password, u.PasswordHash) ? u : null;
     }
 
-    public Task<PagedResult<AppUser>> SearchAsync(string? text, int page = 1, int pageSize = 20, CancellationToken ct = default)
+    public Task<Page<AppUser>> SearchAsync(string? text, int page = 1, int pageSize = 20, CancellationToken ct = default)
         => users.SearchAsync(text, page, pageSize, ct);
 
     /// Deleting is allowed, but the last admin can never be removed.

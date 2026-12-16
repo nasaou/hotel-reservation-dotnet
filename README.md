@@ -26,12 +26,14 @@ A hotel needs two programs that share the same brain: a **desktop back office** 
 
 Think of an onion. The **centre** (Domain) holds the pure business rules and knows nothing about databases or screens. Around it the **Application** layer describes the use cases ("book a room", "record a payment") and lists what it needs from the outside as **ports** (interfaces such as `IEmailSender`). The **Infrastructure** layer plugs real tools into those ports: SQLite through EF Core, QuestPDF for PDFs, QRCoder for QR codes, ClosedXML for Excel, a log file or SMTP for email. The two screens (**Hotel.Web** and **Hotel.Wpf**) sit on the outside and only call the use cases.
 
+Reservations are the first slice laid out that way: `Hotel.Domain/Reservations` holds the aggregate, its value objects and the ports, `Hotel.Application/Reservations` holds one class per use case, and the repository, the PDF, the Excel and the email adapters stay in Infrastructure. The rest of the app still follows the older service-per-area shape.
+
 The rule: **arrows point inward only**. Because of that you can swap SQLite for another database, or the PDF library for another one, without touching a single business rule, and every rule can be tested without a screen or a database.
 
 | Project | Role |
 |---|---|
-| `Hotel.Domain` | Entities (Client, Room, RoomType, Reservation, Payment, AppUser) and `StayRules` (overlap, nights, price) |
-| `Hotel.Application` | Services: Booking, ClientAccount, Staff, ClientAdmin, Catalog, ReservationAdmin, Dashboard, DataExchange, plus the ports |
+| `Hotel.Domain` | Entities (Client, Room, RoomType, AppUser) and the reservation slice: the `Reservation` aggregate, `Payment`, the `StayPeriod` and `ReservationCode` value objects, the lifecycle table and the price rule |
+| `Hotel.Application` | One class per reservation use case (BookRoom, CancelReservation, RecordPayment, SearchReservations, ...), the older services (ClientAccount, Staff, ClientAdmin, Catalog, Dashboard, DataExchange), plus the ports |
 | `Hotel.Infrastructure` | EF Core + SQLite, PBKDF2 password hashing, QuestPDF + QRCoder voucher, ClosedXML, email (log file or SMTP), `AddHotel(...)` wiring |
 | `Hotel.Web` | MVC front office, cookie authentication, Bootstrap |
 | `Hotel.Wpf` | WPF back office, MVVM, thin views |
@@ -49,7 +51,7 @@ The rule: **arrows point inward only**. Because of that you can swap SQLite for 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/booking-dark.svg"><img alt="Booking flow: customer to confirmation email and PDF voucher" src="docs/images/booking.svg" width="100%"></picture></p>
 
 1. The customer picks dates and sees only rooms that are really free.
-2. `StayRules` checks that no other reservation overlaps (the check-out day is free for the next guest) and computes nights x price.
+2. `StayPeriod` checks that no other reservation overlaps (the check-out day is free for the next guest) and `StayPricing` computes nights x price.
 3. The reservation is saved in one transaction. If anything fails, nothing is saved.
 4. A confirmation email is sent asynchronously, so the page does not wait for it.
 5. A PDF voucher is generated with a QR code that holds the reservation code.
@@ -65,7 +67,7 @@ A reservation moves forward only: Pending, Confirmed, CheckedIn, CheckedOut. It 
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tests-dark.svg"><img alt="Test count per milestone: 9, 11, 22, 24, 26, 32" src="docs/images/tests.svg" width="100%"></picture></p>
 
-34 automated tests pass. They cover overlap rules, booking, the voucher and QR (the QR decodes to the reservation code), owner-only access, staff, catalog, payments, status rules, search/sort/paging, dashboard alerts, CSV and Excel export, CSV import and SMTP failure handling. Security basics: salted PBKDF2 password hashes, anti-forgery tokens, owner-only vouchers, and CSV export that neutralises spreadsheet formulas.
+42 automated tests pass. They cover the reservation aggregate's own rules (dates, code shape, balance, lifecycle), overlap rules, booking, the voucher and QR (the QR decodes to the reservation code), owner-only access, staff, catalog, payments, status rules, search/sort/paging, dashboard alerts, CSV and Excel export, CSV import and SMTP failure handling. Security basics: salted PBKDF2 password hashes, anti-forgery tokens, owner-only vouchers, and CSV export that neutralises spreadsheet formulas.
 
 ## How to run (simple steps)
 

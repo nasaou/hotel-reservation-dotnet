@@ -9,5 +9,5 @@ public interface IClientRepository
     Task AddAsync(Client client, CancellationToken ct = default);
     void Remove(Client client);
     Task<bool> HasReservationsAsync(int clientId, CancellationToken ct = default);
-    Task<PagedResult<Client>> SearchAsync(string? text, int page, int pageSize, CancellationToken ct = default);
+    Task<Page<Client>> SearchAsync(string? text, int page, int pageSize, CancellationToken ct = default);
 }

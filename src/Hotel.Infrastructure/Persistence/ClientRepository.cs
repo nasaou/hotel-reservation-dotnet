@@ -21,7 +21,7 @@ public class ClientRepository(HotelDbContext db) : IClientRepository
     public Task<bool> HasReservationsAsync(int clientId, CancellationToken ct = default) =>
         db.Reservations.AnyAsync(r => r.ClientId == clientId, ct);
 
-    public Task<PagedResult<Client>> SearchAsync(string? text, int page, int pageSize, CancellationToken ct = default)
+    public Task<Page<Client>> SearchAsync(string? text, int page, int pageSize, CancellationToken ct = default)
     {
         var q = db.Clients.AsQueryable();
         if (!string.IsNullOrWhiteSpace(text))

@@ -1,6 +1,7 @@
 using Hotel.Application;
-using Hotel.Application.Abstractions;
+using Hotel.Application.Reservations;
 using Hotel.Domain;
+using Hotel.Domain.Reservations;
 using Hotel.Infrastructure;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +14,9 @@ public class BackOfficeTests : IDisposable
     private readonly FakeClock _clock = new();   // 2026-12-05
     private readonly StaffService _staff;
     private readonly CatalogService _catalog;
-    private readonly ReservationAdminService _admin;
+    private readonly SearchReservations _search;
+    private readonly ChangeReservationStatus _status;
+    private readonly RecordPayment _pay;
     private readonly DashboardService _dash;
     private readonly DataExchangeService _data;
     private static DateOnly D(int days) => new DateOnly(2026, 12, 5).AddDays(days);
@@ -27,18 +30,28 @@ public class BackOfficeTests : IDisposable
         var reservations = new ReservationRepository(_db);
         _staff = new StaffService(new UserRepository(_db), new Pbkdf2PasswordHasher(), uow);
         _catalog = new CatalogService(new RoomTypeRepository(_db), new RoomRepository(_db), uow);
-        _admin = new ReservationAdminService(reservations, new PaymentRepository(_db), uow, _clock);
+        _search = new SearchReservations(reservations);
+        _status = new ChangeReservationStatus(reservations, uow);
+        _pay = new RecordPayment(reservations, uow, _clock);
         _dash = new DashboardService(new RoomRepository(_db), reservations, new PaymentRepository(_db), _clock);
         _data = new DataExchangeService(reservations, new ClosedXmlReservationExporter(), _catalog);
     }
 
-    private async Task<Reservation> Seed(string code, int inDays, int outDays, string client = "Ann", ReservationStatus st = ReservationStatus.Pending)
+    private async Task<Reservation> Seed(int inDays, int outDays, string client = "Ann", ReservationStatus st = ReservationStatus.Pending)
     {
         var t = _db.RoomTypes.FirstOrDefault() ?? _db.RoomTypes.Add(new RoomType { Name = "Double", PricePerNight = 100m, Capacity = 2 }).Entity;
         var room = _db.Rooms.FirstOrDefault() ?? _db.Rooms.Add(new Room { Number = "101", RoomType = t }).Entity;
         var c = _db.Clients.FirstOrDefault(x => x.FullName == client) ?? _db.Clients.Add(new Client { Email = client.ToLower() + "@x.io", FullName = client }).Entity;
-        var r = new Reservation { Code = code, Client = c, Room = room, CheckIn = D(inDays), CheckOut = D(outDays), TotalPrice = 100m * (outDays - inDays), Status = st, CreatedAtUtc = _clock.UtcNow };
-        _db.Reservations.Add(r); await _db.SaveChangesAsync(); return r;
+        await _db.SaveChangesAsync();
+
+        var r = Reservation.Book(c.Id, room.Id, StayPeriod.Create(D(inDays), D(outDays)), 100m, _clock.UtcNow);
+        if (st is ReservationStatus.Confirmed or ReservationStatus.CheckedIn or ReservationStatus.CheckedOut) r.Confirm();
+        if (st is ReservationStatus.CheckedIn or ReservationStatus.CheckedOut) r.MarkCheckedIn();
+        if (st is ReservationStatus.CheckedOut) r.MarkCheckedOut();
+        if (st is ReservationStatus.Cancelled) r.Cancel();
+        _db.Reservations.Add(r);
+        await _db.SaveChangesAsync();
+        return r;
     }
 
     [Fact] public async Task Staff_create_authenticate_and_duplicate()
@@ -79,90 +92,94 @@ public class BackOfficeTests : IDisposable
 
     [Fact] public async Task Payments_cannot_exceed_balance()
     {
-        var r = await Seed("R1", 1, 3);                                   // total 200
-        await _admin.RecordPaymentAsync(r.Id, 150m, PaymentMethod.Cash);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _admin.RecordPaymentAsync(r.Id, 60m, PaymentMethod.Card));
-        await _admin.RecordPaymentAsync(r.Id, 50m, PaymentMethod.Card);
-        var loaded = (await _admin.SearchAsync(new ReservationFilter())).Items.Single();
-        Assert.Equal(0m, ReservationAdminService.Balance(loaded));
+        var r = await Seed(1, 3);                                          // total 200
+        await _pay.CallAsync(r.Id, 150m, PaymentMethod.Cash);
+        await Assert.ThrowsAsync<ReservationRuleViolation>(() => _pay.CallAsync(r.Id, 60m, PaymentMethod.Card));
+        await _pay.CallAsync(r.Id, 50m, PaymentMethod.Card);
+        var loaded = (await _search.CallAsync(new ReservationQuery())).Items.Single();
+        Assert.Equal(0m, loaded.Balance);
+        Assert.Equal(2, loaded.Payments.Count);
     }
 
     [Fact] public async Task Status_machine_blocks_illegal_moves()
     {
-        var r = await Seed("R1", 1, 3);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _admin.ChangeStatusAsync(r.Id, ReservationStatus.CheckedOut));
-        await _admin.ChangeStatusAsync(r.Id, ReservationStatus.CheckedIn);
-        await _admin.ChangeStatusAsync(r.Id, ReservationStatus.CheckedOut);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _admin.ChangeStatusAsync(r.Id, ReservationStatus.Cancelled));
+        var r = await Seed(1, 3);
+        await Assert.ThrowsAsync<ReservationRuleViolation>(() => _status.CallAsync(r.Id, ReservationStatus.CheckedOut));
+        await _status.CallAsync(r.Id, ReservationStatus.CheckedIn);
+        await _status.CallAsync(r.Id, ReservationStatus.CheckedOut);
+        await Assert.ThrowsAsync<ReservationRuleViolation>(() => _status.CallAsync(r.Id, ReservationStatus.Cancelled));
     }
 
     [Fact] public async Task Search_filters_sorts_and_pages()
     {
-        await Seed("A1", 1, 2, "Zoe"); await Seed("B2", 3, 4, "Ann"); await Seed("C3", 5, 6, "Bob", ReservationStatus.Confirmed);
-        Assert.Equal(3, (await _admin.SearchAsync(new ReservationFilter())).Total);
-        Assert.Single((await _admin.SearchAsync(new ReservationFilter(Text: "bob"))).Items);
-        Assert.Single((await _admin.SearchAsync(new ReservationFilter(Status: ReservationStatus.Confirmed))).Items);
-        var byClient = await _admin.SearchAsync(new ReservationFilter(SortBy: "client"));
+        await Seed(1, 2, "Zoe"); await Seed(3, 4, "Ann"); await Seed(5, 6, "Bob", ReservationStatus.Confirmed);
+        Assert.Equal(3, (await _search.CallAsync(new ReservationQuery())).Total);
+        Assert.Single((await _search.CallAsync(new ReservationQuery(Text: "bob"))).Items);
+        Assert.Single((await _search.CallAsync(new ReservationQuery(Status: ReservationStatus.Confirmed))).Items);
+        var byClient = await _search.CallAsync(new ReservationQuery(SortBy: "client"));
         Assert.Equal(new[] { "Ann", "Bob", "Zoe" }, byClient.Items.Select(x => x.Client!.FullName));
-        var desc = await _admin.SearchAsync(new ReservationFilter(Descending: true), 1, 2);
-        Assert.Equal("C3", desc.Items[0].Code); Assert.Equal(2, desc.Items.Count);
-        Assert.Single((await _admin.SearchAsync(new ReservationFilter(From: D(3), To: D(4)))).Items);
+        var desc = await _search.CallAsync(new ReservationQuery(Descending: true), 1, 2);
+        Assert.Equal(D(5), desc.Items[0].CheckIn); Assert.Equal(2, desc.Items.Count);
+        Assert.Single((await _search.CallAsync(new ReservationQuery(From: D(3), To: D(4)))).Items);
     }
 
     [Fact] public async Task Dashboard_counts_and_alerts()
     {
-        await Seed("T1", 0, 2, "Ann", ReservationStatus.CheckedIn);        // in house tonight, arrived today
-        await Seed("T2", 1, 3, "Bob");                                     // arrives tomorrow, unpaid -> warning
-        await Seed("OLD", -3, -1, "Cy", ReservationStatus.CheckedIn);      // should have left -> danger
+        await Seed(0, 2, "Ann", ReservationStatus.CheckedIn);              // in house tonight, arrived today
+        await Seed(1, 3, "Bob");                                           // arrives tomorrow, unpaid -> warning
+        await Seed(-3, -1, "Cy", ReservationStatus.CheckedIn);             // should have left -> danger
         var s = await _dash.GetStatsAsync();
         Assert.Equal(1, s.ActiveRooms); Assert.Equal(1, s.OccupiedTonight); Assert.Equal(1.0, s.OccupancyRate);
         var alerts = await _dash.GetAlertsAsync();
-        Assert.Contains(alerts, a => a.Level == "warning" && a.Message.Contains("T2"));
-        Assert.Contains(alerts, a => a.Level == "danger" && a.Message.Contains("OLD"));
+        Assert.Contains(alerts, a => a.Level == "warning" && a.Message.Contains("arrives"));
+        Assert.Contains(alerts, a => a.Level == "danger" && a.Message.Contains("should have checked out"));
     }
 
     [Fact] public async Task Overlap_queries_agree_with_the_domain_rule()
     {
-        var room = new Room { Number = "901", RoomType = new RoomType { Name = "Overlap", PricePerNight = 10m, Capacity = 1 } };
-        _db.Reservations.Add(new Reservation
-        {
-            Code = "OV1", Room = room, Client = new Client { Email = "ov@x.io", FullName = "Ov" },
-            CheckIn = D(2), CheckOut = D(5), TotalPrice = 30m, Status = ReservationStatus.Confirmed
-        });
+        var t = new RoomType { Name = "Overlap", PricePerNight = 10m, Capacity = 1 };
+        var room = new Room { Number = "901", RoomType = t };
+        var guest = new Client { Email = "ov@x.io", FullName = "Ov" };
+        _db.AddRange(t, room, guest);
+        await _db.SaveChangesAsync();
+        var stay = Reservation.Book(guest.Id, room.Id, StayPeriod.Create(D(2), D(5)), 10m, _clock.UtcNow);
+        stay.Confirm();
+        _db.Reservations.Add(stay);
         await _db.SaveChangesAsync();
         var repo = new ReservationRepository(_db);
 
-        // Every window is checked against the domain rule, so the SQL predicate and StayRules.Overlaps
-        // cannot drift apart without a test failing.
+        // Every window is checked against the domain rule, so the SQL predicate and
+        // StayPeriod.Overlaps cannot drift apart without a test failing.
         var windows = new[] { (1, 2), (1, 3), (2, 3), (2, 5), (3, 4), (5, 6), (4, 7), (0, 9) };
         foreach (var (a, b) in windows)
         {
-            var expected = StayRules.Overlaps(D(a), D(b), D(2), D(5));
-            Assert.Equal(expected, (await repo.GetBusyRoomIdsAsync(D(a), D(b))).Contains(room.Id));
-            Assert.Equal(expected, (await repo.ListActiveOverlappingAsync(D(a), D(b))).Any(r => r.Code == "OV1"));
+            var window = StayPeriod.Create(D(a), D(b));
+            var expected = window.Overlaps(StayPeriod.Create(D(2), D(5)));
+            Assert.Equal(expected, (await repo.GetBusyRoomIdsAsync(window)).Contains(room.Id));
+            Assert.Equal(expected, (await repo.ListOverlappingAsync(window)).Any(r => r.Id == stay.Id));
         }
 
         // A cancelled stay never blocks a room, in either query.
-        await _db.Reservations.Where(r => r.Code == "OV1")
+        await _db.Reservations.Where(r => r.Id == stay.Id)
             .ExecuteUpdateAsync(u => u.SetProperty(r => r.Status, ReservationStatus.Cancelled));
-        Assert.Empty(await repo.GetBusyRoomIdsAsync(D(2), D(5)));
-        Assert.Empty(await repo.ListActiveOverlappingAsync(D(2), D(5)));
+        Assert.Empty(await repo.GetBusyRoomIdsAsync(StayPeriod.Create(D(2), D(5))));
+        Assert.Empty(await repo.ListOverlappingAsync(StayPeriod.Create(D(2), D(5))));
     }
 
     [Fact] public async Task Csv_export_escapes_and_blocks_formula_injection()
     {
-        await Seed("R1", 1, 2, "=EVIL(1)");
+        await Seed(1, 2, "=EVIL(1)");
         var csv = await _data.ExportReservationsCsvAsync();
         Assert.Contains("'=EVIL(1)", csv); Assert.StartsWith("Code,Client", csv);
     }
 
     [Fact] public async Task Excel_export_is_a_real_xlsx()
     {
-        await Seed("R1", 1, 3);
+        var r = await Seed(1, 3);
         var bytes = await _data.ExportReservationsExcelAsync();
         Assert.Equal((byte)'P', bytes[0]); Assert.Equal((byte)'K', bytes[1]);     // zip header
         using var wb = new ClosedXML.Excel.XLWorkbook(new MemoryStream(bytes));
-        Assert.Equal("R1", wb.Worksheet(1).Cell(2, 1).GetString());
+        Assert.Equal(r.Code.Value, wb.Worksheet(1).Cell(2, 1).GetString());
     }
 
     [Fact] public async Task Csv_import_keeps_good_lines_and_reports_bad_ones()
@@ -201,7 +218,10 @@ public class ClientAdminTests : IDisposable
     {
         var c = await _svc.CreateAsync("a@x.io", "A", "");
         var t = new RoomType { Name = "D", PricePerNight = 50m, Capacity = 2 }; var room = new Room { Number = "1", RoomType = t };
-        _db.Reservations.Add(new Reservation { Code = "R", ClientId = c.Id, Room = room, CheckIn = new(2026, 12, 6), CheckOut = new(2026, 12, 7), TotalPrice = 50m });
+        _db.AddRange(t, room);
+        await _db.SaveChangesAsync();
+        var r = Reservation.Book(c.Id, room.Id, StayPeriod.Create(new(2026, 12, 6), new(2026, 12, 7)), 50m, DateTime.UtcNow);
+        _db.Reservations.Add(r);
         await _db.SaveChangesAsync();
         await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.DeleteAsync(c.Id));
     }

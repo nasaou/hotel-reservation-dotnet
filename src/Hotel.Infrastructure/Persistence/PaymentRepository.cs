@@ -1,15 +1,12 @@
-using Hotel.Application.Abstractions;
-using Hotel.Domain;
+using Hotel.Domain.Reservations;
+using Hotel.Domain.Reservations.Ports;
 using Microsoft.EntityFrameworkCore;
 
 namespace Hotel.Infrastructure;
 
+/// <summary>Read-only payment adapter, used by the dashboard for the revenue figure.</summary>
 public class PaymentRepository(HotelDbContext db) : IPaymentRepository
 {
-    public async Task AddAsync(Payment payment, CancellationToken ct = default) =>
-        await db.Payments.AddAsync(payment, ct);
-
-    // SQLite cannot compare decimals/dates in SQL reliably, so filter after loading (payments are few).
-    public async Task<List<Payment>> ListSinceAsync(DateTime sinceUtc, CancellationToken ct = default) =>
-        (await db.Payments.ToListAsync(ct)).Where(p => p.PaidAtUtc >= sinceUtc).ToList();
+    public Task<List<Payment>> ListSinceAsync(DateTime sinceUtc, CancellationToken ct = default) =>
+        db.Payments.Where(p => p.PaidAtUtc >= sinceUtc).ToListAsync(ct);
 }

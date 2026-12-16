@@ -1,7 +1,6 @@
 using ClosedXML.Excel;
-using Hotel.Application;
 using Hotel.Application.Abstractions;
-using Hotel.Domain;
+using Hotel.Domain.Reservations;
 
 namespace Hotel.Infrastructure;
 
@@ -16,11 +15,11 @@ public class ClosedXmlReservationExporter : IReservationExcelExporter
         var row = 2;
         foreach (var r in reservations)
         {
-            ws.Cell(row, 1).SetValue(r.Code); ws.Cell(row, 2).SetValue(r.Client?.FullName ?? "");
+            ws.Cell(row, 1).SetValue(r.Code.Value); ws.Cell(row, 2).SetValue(r.Client?.FullName ?? "");
             ws.Cell(row, 3).SetValue(r.Client?.Email ?? ""); ws.Cell(row, 4).SetValue(r.Room?.Number ?? "");
             ws.Cell(row, 5).SetValue(r.CheckIn.ToString("yyyy-MM-dd")); ws.Cell(row, 6).SetValue(r.CheckOut.ToString("yyyy-MM-dd"));
             ws.Cell(row, 7).SetValue(r.Nights); ws.Cell(row, 8).SetValue(r.TotalPrice);
-            ws.Cell(row, 9).SetValue(ReservationAdminService.Paid(r)); ws.Cell(row, 10).SetValue(r.Status.ToString());
+            ws.Cell(row, 9).SetValue(r.AmountPaid); ws.Cell(row, 10).SetValue(r.Status.ToString());
             row++;
         }
         ws.Columns().AdjustToContents();

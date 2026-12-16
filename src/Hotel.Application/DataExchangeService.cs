@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Text;
 using Hotel.Application.Abstractions;
-using Hotel.Domain;
+using Hotel.Domain.Reservations;
+using Hotel.Domain.Reservations.Ports;
 
 namespace Hotel.Application;
 
@@ -10,20 +11,20 @@ public record ImportResult(int Added, int Skipped, IReadOnlyList<string> Errors)
 /// CSV export/import (plain code, no library) and Excel export (through a port).
 public class DataExchangeService(IReservationRepository reservations, IReservationExcelExporter excel, CatalogService catalog)
 {
-    public async Task<string> ExportReservationsCsvAsync(ReservationFilter? filter = null, CancellationToken ct = default)
+    public async Task<string> ExportReservationsCsvAsync(ReservationQuery? query = null, CancellationToken ct = default)
     {
-        var rows = await reservations.ListAsync(filter ?? new ReservationFilter(), ct);
+        var rows = await reservations.ListAsync(query ?? new ReservationQuery(), ct);
         var sb = new StringBuilder("Code,Client,Email,Room,CheckIn,CheckOut,Nights,Total,Paid,Status\n");
         foreach (var r in rows)
-            sb.AppendLine(string.Join(",", Csv(r.Code), Csv(r.Client?.FullName), Csv(r.Client?.Email),
+            sb.AppendLine(string.Join(",", Csv(r.Code.Value), Csv(r.Client?.FullName), Csv(r.Client?.Email),
                 Csv(r.Room?.Number), r.CheckIn.ToString("yyyy-MM-dd"), r.CheckOut.ToString("yyyy-MM-dd"), r.Nights,
                 r.TotalPrice.ToString("0.00", CultureInfo.InvariantCulture),
-                ReservationAdminService.Paid(r).ToString("0.00", CultureInfo.InvariantCulture), r.Status));
+                r.AmountPaid.ToString("0.00", CultureInfo.InvariantCulture), r.Status));
         return sb.ToString();
     }
 
-    public async Task<byte[]> ExportReservationsExcelAsync(ReservationFilter? filter = null, CancellationToken ct = default)
-        => excel.Export(await reservations.ListAsync(filter ?? new ReservationFilter(), ct));
+    public async Task<byte[]> ExportReservationsExcelAsync(ReservationQuery? query = null, CancellationToken ct = default)
+        => excel.Export(await reservations.ListAsync(query ?? new ReservationQuery(), ct));
 
     /// CSV columns: name,description,price,capacity. Bad lines are reported, good lines are still imported.
     public async Task<ImportResult> ImportRoomTypesCsvAsync(string csv, CancellationToken ct = default)

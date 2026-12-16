@@ -1,5 +1,7 @@
 using Hotel.Application;
 using Hotel.Application.Abstractions;
+using Hotel.Application.Reservations;
+using Hotel.Domain.Reservations.Ports;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -55,13 +57,23 @@ public static class DependencyInjection
         s.AddSingleton<IReservationExcelExporter, ClosedXmlReservationExporter>();
         s.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
 
+        // Reservations: one class per use case, resolved by the screens.
+        s.AddScoped<FindAvailableRooms>();
+        s.AddScoped<BookRoom>();
+        s.AddScoped<CancelReservation>();
+        s.AddScoped<ChangeReservationStatus>();
+        s.AddScoped<RecordPayment>();
+        s.AddScoped<SearchReservations>();
+        s.AddScoped<GetReservationForClient>();
+        s.AddScoped<ListReservationsForClient>();
+        s.AddScoped<GetReservationVoucher>();
+
+        // The rest of the app, still on the service-per-area shape.
         s.AddScoped<StaffService>();
         s.AddScoped<ClientAdminService>();
         s.AddScoped<CatalogService>();
-        s.AddScoped<ReservationAdminService>();
         s.AddScoped<DashboardService>();
         s.AddScoped<DataExchangeService>();
-        s.AddScoped<BookingService>();
         s.AddScoped<ClientAccountService>();
         return s;
     }
