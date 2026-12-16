@@ -137,7 +137,7 @@ Mailpit catches every email the app sends: open http://localhost:8025 for the we
 
 ## Presentation
 
-An animated slide deck about the architecture lives in [`presentation/`](presentation/): open `Hotel_Atlas_Deck.html` in any browser (works offline, arrow keys to move, F for fullscreen). A PDF copy is next to it.
+An animated slide deck about the architecture lives in [`presentation/`](presentation/): open `Hotel_ISGI_Azli_Deck.html` in any browser (works offline, arrow keys to move, F for fullscreen). A PDF copy is next to it.
 
 ## Honest notes
 

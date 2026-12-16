@@ -3,3 +3,5 @@ obj/
 *.db
 App_Data/
 .vscode/
+
+.env

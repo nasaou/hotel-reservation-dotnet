@@ -110,7 +110,7 @@ Mailpit capture chaque e-mail envoyé : ouvrir http://localhost:8025 pour la bo�
 
 ## Presentation
 
-Un diaporama anime sur l'architecture se trouve dans [`presentation/`](presentation/) : ouvrez `Hotel_Atlas_Deck.html` dans un navigateur (hors ligne, fleches pour avancer, F pour le plein ecran). Une copie PDF est a cote.
+Un diaporama anime sur l'architecture se trouve dans [`presentation/`](presentation/) : ouvrez `Hotel_ISGI_Azli_Deck.html` dans un navigateur (hors ligne, fleches pour avancer, F pour le plein ecran). Une copie PDF est a cote.
 
 ## Remarques honnêtes
 

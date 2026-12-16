@@ -1,23 +1,49 @@
 @{ var ctl = ViewContext.RouteData.Values["controller"]?.ToString(); }
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@ViewData["Title"] - Hotel Atlas</title>
-<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="~/css/site.css"></head>
-<body>
-<nav class="navbar navbar-expand ha-nav"><div class="container">
-  <a class="brand me-4" asp-controller="Home" asp-action="Index">Hotel <span>Atlas</span></a>
-  <ul class="navbar-nav me-auto">
-    <li class="nav-item"><a class="nav-link @(ctl == "Rooms" ? "active" : "")" asp-controller="Rooms" asp-action="Index">Rooms</a></li>
-    @if (User.Identity?.IsAuthenticated == true) { <li class="nav-item"><a class="nav-link @(ctl == "Booking" ? "active" : "")" asp-controller="Booking" asp-action="Mine">My bookings</a></li> }
-  </ul>
-  @if (User.Identity?.IsAuthenticated == true) {
-    <form method="post" asp-controller="Account" asp-action="Logout" class="d-flex align-items-center gap-3"><span class="who d-none d-sm-inline">@User.Identity.Name</span><button class="btn btn-sm btn-outline-primary">Sign out</button></form> }
-  else { <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" asp-controller="Account" asp-action="Login">Sign in</a><a class="btn btn-sm btn-primary" asp-controller="Account" asp-action="Register">Register</a></div> }
-</div></nav>
-<main class="container pb-4">@RenderBody()</main>
-<footer class="container ha-foot">Hotel Atlas &middot; Mini-Projet DotNet 2026/27</footer>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ViewData["Title"] - Hotel ISGI Azli</title>
+  <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+<nav class="navbar navbar-expand-md navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" asp-controller="Home" asp-action="Index">Hotel ISGI Azli</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link @(ctl == "Rooms" ? "active" : "")" asp-controller="Rooms" asp-action="Index">Rooms</a></li>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+          <li class="nav-item"><a class="nav-link @(ctl == "Booking" ? "active" : "")" asp-controller="Booking" asp-action="Mine">My bookings</a></li>
+        }
+      </ul>
+      @if (User.Identity?.IsAuthenticated == true)
+      {
+        <form method="post" asp-controller="Account" asp-action="Logout" class="d-flex align-items-center gap-3">
+          <span class="navbar-text">@User.Identity.Name</span>
+          <button class="btn btn-outline-light btn-sm">Sign out</button>
+        </form>
+      }
+      else
+      {
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-light btn-sm" asp-controller="Account" asp-action="Login">Sign in</a>
+          <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Register</a>
+        </div>
+      }
+    </div>
+  </div>
+</nav>
+<main class="container flex-grow-1 py-4">@RenderBody()</main>
+<footer class="border-top py-3 text-body-secondary small">
+  <div class="container">Hotel ISGI Azli &middot; Mini-Projet DotNet 2026/27</div>
+</footer>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-document.querySelectorAll('form.needs-check').forEach(f=>f.addEventListener('submit',e=>{if(!f.checkValidity()){e.preventDefault();e.stopPropagation()}f.classList.add('was-validated')}));
+document.querySelectorAll('form.needs-validation').forEach(f=>f.addEventListener('submit',e=>{if(!f.checkValidity()){e.preventDefault();e.stopPropagation()}f.classList.add('was-validated')}));
 </script>
-</body></html>
+</body>
+</html>

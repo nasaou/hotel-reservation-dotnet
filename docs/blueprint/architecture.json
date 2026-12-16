@@ -1010,7 +1010,7 @@
   }
  ],
  "start": {
-  "title": "Hotel Atlas: one core, two screens",
+  "title": "Hotel ISGI Azli: one core, two screens",
   "body": [
    "Hotel.Domain holds the rules and every port. It imports nothing.",
    "Hotel.Application has one class per use case.",

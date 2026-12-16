@@ -8,12 +8,17 @@ services:
     ports:
       - "5077:8080"
     environment:
-      HOTEL_DB_PROVIDER: postgres
-      HOTEL_DB_CONNECTION: Host=postgres;Port=5432;Database=hotel;Username=hotel;Password=hotel
-      HOTEL_EMAIL_PROVIDER: smtp          # booking emails land in Mailpit, not the network
-      HOTEL_SMTP_HOST: mailpit
-      HOTEL_SMTP_PORT: "1025"
-      HOTEL_SMTP_SSL: "false"
+      HOTEL_DB_PROVIDER: ${HOTEL_DB_PROVIDER:-postgres}
+      HOTEL_DB_CONNECTION: ${HOTEL_DB_CONNECTION:-Host=postgres;Port=5432;Database=hotel;Username=hotel;Password=hotel}
+      HOTEL_EMAIL_PROVIDER: ${HOTEL_EMAIL_PROVIDER:-smtp}   # smtp -> Mailpit by default
+      HOTEL_SMTP_HOST: ${HOTEL_SMTP_HOST:-mailpit}
+      HOTEL_SMTP_PORT: ${HOTEL_SMTP_PORT:-1025}
+      HOTEL_SMTP_SSL: ${HOTEL_SMTP_SSL:-false}
+      HOTEL_SMTP_USER: ${HOTEL_SMTP_USER:-}
+      HOTEL_SMTP_PASSWORD: ${HOTEL_SMTP_PASSWORD:-}
+      HOTEL_SMTP_FROM: ${HOTEL_SMTP_FROM:-noreply@hotel.local}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      HOTEL_RESEND_FROM: ${HOTEL_RESEND_FROM:-onboarding@resend.dev}
     depends_on:
       postgres:
         condition: service_healthy
@@ -21,11 +26,11 @@ services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_USER: hotel
-      POSTGRES_PASSWORD: hotel
-      POSTGRES_DB: hotel
+      POSTGRES_USER: ${POSTGRES_USER:-hotel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hotel}
+      POSTGRES_DB: ${POSTGRES_DB:-hotel}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hotel"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
       interval: 3s
       retries: 20
     ports:

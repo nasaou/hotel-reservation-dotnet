@@ -1,15 +1,36 @@
 @model List<Hotel.Domain.Models.Reservations.Reservation>
-@{ ViewData["Title"] = "My bookings"; }
-<h2 class="mt-4 mb-3">My bookings</h2>
-@if (!Model.Any()) {
-  <div class="panel empty"><h4>No bookings yet</h4><p class="mb-3">Pick your dates and your first stay will show up here.</p><a class="btn btn-primary" asp-controller="Home" asp-action="Index">Find a room</a></div>
-} else {
-  foreach (var r in Model) {
-  <div class="booking-row row align-items-center g-2">
-    <div class="col-md-3"><a class="code" asp-action="Confirmation" asp-route-id="@r.Id">@r.Code</a></div>
-    <div class="col-md-3">@r.Room!.RoomType!.Name <span class="text-muted">&middot; @r.Room.Number</span></div>
-    <div class="col-md-3 text-muted">@r.CheckIn.ToString("d MMM") to @r.CheckOut.ToString("d MMM yyyy")</div>
-    <div class="col-md-1 fw-bold">@r.TotalPrice.ToString("0.00")</div>
-    <div class="col-md-2 text-md-end"><span class="badge-status st-@r.Status">@r.Status</span></div>
-  </div> }
+@{
+  ViewData["Title"] = "My bookings";
+  string Badge(object s) => s.ToString() switch {
+    "Confirmed" => "text-bg-success", "CheckedIn" => "text-bg-primary", "Pending" => "text-bg-warning",
+    "Cancelled" => "text-bg-danger", _ => "text-bg-secondary" };
+}
+<h2 class="mb-3">My bookings</h2>
+@if (!Model.Any())
+{
+  <div class="alert alert-info">
+    <h4 class="alert-heading">No bookings yet</h4>
+    <p>Pick your dates and your first stay will show up here.</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Find a room</a>
+  </div>
+}
+else
+{
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead><tr><th>Code</th><th>Room</th><th>Dates</th><th class="text-end">Total</th><th>Status</th></tr></thead>
+      <tbody>
+      @foreach (var r in Model)
+      {
+        <tr>
+          <td><a asp-action="Confirmation" asp-route-id="@r.Id">@r.Code</a></td>
+          <td>@r.Room!.RoomType!.Name <span class="text-body-secondary">&middot; @r.Room.Number</span></td>
+          <td>@r.CheckIn.ToString("d MMM") to @r.CheckOut.ToString("d MMM yyyy")</td>
+          <td class="text-end">@r.TotalPrice.ToString("0.00")</td>
+          <td><span class="badge @Badge(r.Status)">@r.Status</span></td>
+        </tr>
+      }
+      </tbody>
+    </table>
+  </div>
 }

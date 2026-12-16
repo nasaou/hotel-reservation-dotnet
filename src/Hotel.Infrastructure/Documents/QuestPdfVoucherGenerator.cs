@@ -15,13 +15,13 @@ public class QuestPdfVoucherGenerator(QrCoderGenerator qr) : IVoucherGenerator
 
     public byte[] GeneratePdf(Reservation r, string guestName, string roomLabel)
     {
-        var qrPng = qr.GeneratePng($"HOTEL-ATLAS|{r.Code}");
+        var qrPng = qr.GeneratePng($"HOTEL-ISGI-AZLI|{r.Code}");
         return Document.Create(doc => doc.Page(page =>
         {
             page.Size(PageSizes.A5);
             page.Margin(30);
             page.DefaultTextStyle(t => t.FontSize(11));
-            page.Header().Text("Hotel Atlas - Booking voucher").FontSize(18).Bold();
+            page.Header().Text("Hotel ISGI Azli - Booking voucher").FontSize(18).Bold();
             page.Content().PaddingVertical(15).Column(col =>
             {
                 col.Spacing(6);
